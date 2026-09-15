@@ -31,7 +31,7 @@
     --primary: #5F1D08;
     --cream: #F3ECE1;
     --ink: #1C1108;
-    --nav-h: 74px;
+    --sidebar-w: 230px;
   }
 
   * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -43,322 +43,301 @@
     overflow-x: hidden;
   }
 
-  /* ---------- TOP NAV ---------- */
-  .site-nav {
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    z-index: 100;
-    height: var(--nav-h);
-    display: flex;
-    align-items: center;
-    background: rgba(28, 17, 8, 0.28);
-    backdrop-filter: blur(6px);
-    -webkit-backdrop-filter: blur(6px);
-    transition: background 0.4s ease, box-shadow 0.4s ease;
-  }
-  .site-nav.solid {
-    background: rgba(28, 17, 8, 0.94);
-    box-shadow: 0 1px 0 rgba(243,236,225,0.08);
-  }
+  button, input { font: inherit; }
 
-  .nav-track {
-    width: 100%;
-    display: flex;
-    justify-content: center;
-    overflow-x: auto;
-    scrollbar-width: none;
-    padding: 0 18px;
-  }
-  .nav-track::-webkit-scrollbar { display: none; }
-
-  .nav-list {
-    display: flex;
-    gap: clamp(18px, 2.6vw, 40px);
-    list-style: none;
-    white-space: nowrap;
-  }
-
-  .nav-list button {
-    background: none;
-    border: none;
-    cursor: pointer;
-    font-family: 'Konstytucyja', serif;
-    font-size: clamp(13px, 1.05vw, 15px);
-    letter-spacing: 0.04em;
-    color: rgba(243,236,225,0.72);
-    padding: 8px 2px 12px;
-    position: relative;
-    transition: color 0.3s ease;
-  }
-  .nav-list button:hover { color: var(--cream); }
-  .nav-list button.active { color: var(--cream); }
-  .nav-list button.active::after {
-    content: '';
-    position: absolute;
-    left: 50%;
-    bottom: 2px;
-    transform: translateX(-50%);
-    width: 22px;
-    height: 1px;
-    background: var(--cream);
-  }
-
-  /* ---------- PANELS ---------- */
-  .panel { display: none; }
-  .panel.active { display: block; }
-
-  /* ---------- HOMEPAGE ---------- */
-  .homepage {
-    position: relative;
-    height: 100vh;
-    width: 100%;
-    overflow: hidden;
-  }
-
+  /* ============ SHARED TEXTURES ============ */
   .bg {
-    position: absolute;
-    inset: 0;
+    position: absolute; inset: 0;
     background-image: url('hero.jpg');
     background-size: cover;
     background-position: center bottom;
     filter: grayscale(20%) contrast(1.05) brightness(0.92);
-    animation: bgReveal 2.4s ease-out;
   }
-
-  @keyframes bgReveal {
-    from { opacity: 0; transform: scale(1.04); }
-    to { opacity: 1; transform: scale(1); }
-  }
-
   .scrim-dark {
-    position: absolute;
-    inset: 0;
-    background:
-      linear-gradient(180deg, rgba(15,8,3,0.25) 0%, rgba(15,8,3,0.1) 35%, rgba(15,8,3,0.55) 75%, rgba(15,8,3,0.85) 100%);
+    position: absolute; inset: 0;
+    background: linear-gradient(180deg, rgba(15,8,3,0.25) 0%, rgba(15,8,3,0.1) 35%, rgba(15,8,3,0.55) 75%, rgba(15,8,3,0.85) 100%);
   }
-
-  .home-content {
-    position: absolute;
-    inset: 0;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    text-align: center;
-    z-index: 2;
-    max-width: 1000px;
-    margin: 0 auto;
-    padding: 0 24px;
-    opacity: 0;
-    animation: contentIn 1.4s ease-out 0.5s forwards;
-  }
-
-  @keyframes contentIn {
-    from { opacity: 0; transform: translateY(16px); }
-    to { opacity: 1; transform: translateY(0); }
-  }
-
-  .eyebrow-line {
-    font-family: 'Konstytucyja', serif;
-    font-size: clamp(22px, 2.8vw, 34px);
-    letter-spacing: 0.03em;
-    color: var(--cream);
-    margin-bottom: 34px;
-    text-shadow: 0 1px 1px rgba(0,0,0,0.45), 0 -1px 0 rgba(255,255,255,0.12);
-  }
-
-  .big-date {
-    font-family: 'Rothenburg Decorative', serif;
-    font-size: clamp(36px, 6.2vw, 108px);
-    line-height: 1;
-    color: var(--cream);
-    text-shadow: 0 2px 20px rgba(0,0,0,0.4), 0 1px 1px rgba(0,0,0,0.5), 0 -1px 0 rgba(255,255,255,0.15);
-    white-space: nowrap;
-  }
-
-  .scroll-cue {
-    position: absolute;
-    bottom: 34px;
-    left: 50%;
-    transform: translateX(-50%);
-    z-index: 2;
-    font-family: 'Konstytucyja', serif;
-    font-size: 13px;
-    letter-spacing: 0.3em;
-    color: rgba(243,236,225,0.65);
-    opacity: 0;
-    animation: contentIn 1.4s ease-out 1.2s forwards;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 8px;
-    cursor: pointer;
-  }
-  .scroll-cue .chevron {
-    display: block;
-    width: 14px;
-    height: 8px;
-    animation: bounce 2s ease-in-out infinite;
-  }
-  @keyframes bounce {
-    0%, 100% { transform: translateY(0); }
-    50% { transform: translateY(4px); }
-  }
-
-  /* ---------- SCROLL / INVITE PAGE (part of Homepage tab) ---------- */
-  .scrollpage {
-    position: relative;
-    min-height: 100vh;
-    width: 100%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 90px 24px;
-    overflow: hidden;
-  }
-
   .bg-light {
-    position: absolute;
-    inset: 0;
+    position: absolute; inset: 0;
     background-image: url('paper.jpg');
     background-size: cover;
     background-position: center;
   }
-
   .scrim-light {
-    position: absolute;
-    inset: 0;
-    background: rgba(243, 238, 230, 0.72);
+    position: absolute; inset: 0;
+    background: rgba(243, 238, 230, 0.78);
   }
 
-  .invite-content {
-    position: relative;
-    z-index: 2;
-    text-align: center;
-    max-width: 920px;
-    width: 100%;
-    margin: 0 auto;
+  /* ============ SCREEN 1+2: BOOK STAGE ============ */
+  /* Password gate now lives in the Cloudflare Worker in front of this site —
+     this file starts straight at the cover once the Worker's auth cookie is set. */
+  #screen-book {
+    position: fixed; inset: 0; z-index: 40;
+    display: block;
   }
 
-  .fade-up {
+  .book-stage {
+    position: absolute; inset: 0;
+    perspective: 2400px;
+  }
+
+  /* Cover (front layer) */
+  .book-cover {
+    position: absolute; inset: 0;
+    transform-origin: left center;
+    transform-style: preserve-3d;
+    backface-visibility: hidden;
+    transition: transform 1.5s cubic-bezier(0.65, 0, 0.35, 1);
+    cursor: pointer;
+    z-index: 3;
+  }
+  .book-cover.opened {
+    transform: rotateY(-150deg);
+    pointer-events: none;
+  }
+  .cover-shade {
+    position: absolute; inset: 0;
+    background: linear-gradient(90deg, rgba(0,0,0,0.35) 0%, transparent 18%);
     opacity: 0;
-    transform: translateY(28px);
-    transition: opacity 1s ease-out, transform 1s ease-out;
+    transition: opacity 1.5s ease;
+    pointer-events: none;
   }
-  .fade-up.is-visible {
-    opacity: 1;
-    transform: translateY(0);
-  }
+  .book-cover.opened .cover-shade { opacity: 1; }
 
-  .invite-line {
-    font-family: 'Konstytucyja', serif;
-    font-size: clamp(18px, 2.4vw, 30px);
-    color: var(--primary);
-    margin-bottom: 40px;
-    letter-spacing: 0.01em;
-    text-shadow: 0 1px 0 rgba(255,255,255,0.55), 0 -1px 1px rgba(0,0,0,0.18);
+  .cover-content {
+    position: absolute; inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    z-index: 2;
+    padding: 0 24px;
   }
-  .invite-line .script {
-    font-family: 'Freebooter Script', cursive;
-    font-size: 1.5em;
-    margin: 0 0.05em;
-  }
-
-  .event-block { margin-bottom: 56px; }
-  .event-block:last-of-type { margin-bottom: 44px; }
-
-  .event-name {
-    font-family: 'Rothenburg Decorative', serif;
-    font-size: clamp(48px, 8vw, 96px);
-    line-height: 1;
-    color: var(--primary);
-    margin-bottom: 10px;
-    text-transform: lowercase;
-    text-shadow: 0 1px 0 rgba(255,255,255,0.55), 0 -1.5px 1px rgba(0,0,0,0.2);
-  }
-
-  .event-city {
+  .cover-content .eyebrow-line {
     font-family: 'Konstytucyja', serif;
     font-size: clamp(20px, 2.6vw, 30px);
-    color: var(--primary);
-    margin-bottom: 6px;
-    text-shadow: 0 1px 0 rgba(255,255,255,0.55), 0 -1px 1px rgba(0,0,0,0.18);
+    letter-spacing: 0.03em;
+    color: var(--cream);
+    margin-bottom: 30px;
+    text-shadow: 0 1px 1px rgba(0,0,0,0.45), 0 -1px 0 rgba(255,255,255,0.12);
   }
-
-  .event-date {
-    font-family: 'Freebooter Script', cursive;
-    font-size: clamp(22px, 3vw, 32px);
-    color: var(--primary);
-    text-shadow: 0 1px 0 rgba(255,255,255,0.55), 0 -1px 1px rgba(0,0,0,0.18);
+  .cover-content .big-date {
+    font-family: 'Rothenburg Decorative', serif;
+    font-size: clamp(32px, 5.6vw, 92px);
+    line-height: 1;
+    color: var(--cream);
+    text-shadow: 0 2px 20px rgba(0,0,0,0.4), 0 1px 1px rgba(0,0,0,0.5), 0 -1px 0 rgba(255,255,255,0.15);
+    white-space: nowrap;
+    margin-bottom: 46px;
   }
-
-  .coming-soon-line {
+  .cover-tap {
     font-family: 'Konstytucyja', serif;
-    font-size: clamp(20px, 2.6vw, 28px);
-    color: var(--primary);
-    letter-spacing: 0.02em;
-    text-shadow: 0 1px 0 rgba(255,255,255,0.55), 0 -1px 1px rgba(0,0,0,0.18);
+    font-size: 12px;
+    letter-spacing: 0.28em;
+    color: rgba(243,236,225,0.6);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    animation: pulseTap 2.4s ease-in-out infinite;
+  }
+  .cover-tap .leaf { display: inline-block; width: 10px; height: 10px; border: 1px solid rgba(243,236,225,0.6); transform: rotate(45deg); }
+  @keyframes pulseTap {
+    0%, 100% { opacity: 0.45; }
+    50% { opacity: 0.95; }
   }
 
-  /* ---------- INTERIOR PAGES (all non-homepage tabs) ---------- */
-  .interior {
-    position: relative;
-    min-height: 100vh;
-    width: 100%;
-    padding: calc(var(--nav-h) + 64px) 24px 110px;
+  /* Table of contents (back layer, revealed as cover rotates away) */
+  .book-toc {
+    position: absolute; inset: 0;
+    z-index: 1;
+    overflow-y: auto;
   }
-
-  .interior .bg-light,
-  .interior .scrim-light { position: fixed; }
-
-  .interior-inner {
-    position: relative;
-    z-index: 2;
-    max-width: 780px;
+  .toc-inner {
+    position: relative; z-index: 2;
+    max-width: 960px;
     margin: 0 auto;
+    padding: 90px 28px 80px;
     text-align: center;
   }
+  .toc-kicker {
+    font-family: 'Freebooter Script', cursive;
+    font-size: clamp(24px, 3.2vw, 34px);
+    color: var(--primary);
+    margin-bottom: 4px;
+  }
+  .toc-title {
+    font-family: 'Rothenburg Decorative', serif;
+    font-size: clamp(38px, 5.6vw, 64px);
+    color: var(--primary);
+    text-transform: lowercase;
+    margin-bottom: 54px;
+  }
 
+  .toc-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 34px 22px;
+  }
+  @media (max-width: 900px) {
+    .toc-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 480px) {
+    .toc-grid { grid-template-columns: 1fr; max-width: 320px; margin: 0 auto; }
+  }
+
+  .toc-item {
+    background: none;
+    border: none;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    padding: 6px;
+  }
+  .toc-medallion {
+    width: 84px;
+    height: 84px;
+    border-radius: 50%;
+    border: 1px solid rgba(95,29,8,0.45);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.35s ease, border-color 0.35s ease, background 0.35s ease;
+  }
+  .toc-medallion svg { width: 36px; height: 36px; }
+  .toc-item:hover .toc-medallion {
+    transform: translateY(-4px);
+    border-color: var(--primary);
+    background: rgba(95,29,8,0.06);
+  }
+  .toc-num {
+    font-family: 'Freebooter Script', cursive;
+    font-size: 18px;
+    color: var(--primary);
+    opacity: 0.75;
+  }
+  .toc-label {
+    font-family: 'Konstytucyja', serif;
+    font-size: 14px;
+    letter-spacing: 0.02em;
+    color: var(--primary);
+    line-height: 1.3;
+  }
+
+  /* ============ SCREEN 4: CHAPTER APP (left nav) ============ */
+  #screen-app {
+    position: fixed; inset: 0; z-index: 30;
+    display: none;
+  }
+  #screen-app.active { display: block; }
+
+  .sidebar {
+    position: fixed;
+    top: 0; left: 0; bottom: 0;
+    width: var(--sidebar-w);
+    background: var(--ink);
+    border-right: 1px solid rgba(243,236,225,0.1);
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    padding: 30px 0;
+    overflow-y: auto;
+  }
+  .sidebar-contents-link {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: none;
+    border: none;
+    color: rgba(243,236,225,0.55);
+    font-family: 'Konstytucyja', serif;
+    font-size: 12px;
+    letter-spacing: 0.1em;
+    cursor: pointer;
+    padding: 0 26px 22px;
+    margin-bottom: 18px;
+    border-bottom: 1px solid rgba(243,236,225,0.1);
+    transition: color 0.3s ease;
+  }
+  .sidebar-contents-link:hover { color: var(--cream); }
+  .sidebar-contents-link svg { width: 15px; height: 15px; flex-shrink: 0; }
+
+  .sidebar-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .sidebar-list button {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    background: none;
+    border: none;
+    color: rgba(243,236,225,0.6);
+    font-family: 'Konstytucyja', serif;
+    font-size: 13px;
+    letter-spacing: 0.02em;
+    text-align: left;
+    cursor: pointer;
+    padding: 11px 26px;
+    border-left: 2px solid transparent;
+    transition: color 0.3s ease, border-color 0.3s ease, background 0.3s ease;
+  }
+  .sidebar-list button svg { width: 18px; height: 18px; flex-shrink: 0; opacity: 0.85; }
+  .sidebar-list button:hover { color: var(--cream); background: rgba(243,236,225,0.04); }
+  .sidebar-list button.active {
+    color: var(--cream);
+    border-left-color: var(--cream);
+    background: rgba(243,236,225,0.06);
+  }
+
+  .app-main {
+    margin-left: var(--sidebar-w);
+    min-height: 100vh;
+    position: relative;
+  }
+
+  .chapter-panel { display: none; position: relative; min-height: 100vh; }
+  .chapter-panel.active { display: block; }
+
+  .chapter-inner {
+    position: relative; z-index: 2;
+    max-width: 700px;
+    margin: 0 auto;
+    padding: 100px 28px 110px;
+    text-align: center;
+  }
   .page-kicker {
     font-family: 'Freebooter Script', cursive;
-    font-size: clamp(26px, 3.4vw, 38px);
+    font-size: clamp(24px, 3.2vw, 34px);
     color: var(--primary);
     margin-bottom: 6px;
   }
-
   .page-title {
     font-family: 'Rothenburg Decorative', serif;
-    font-size: clamp(42px, 6.5vw, 76px);
-    line-height: 1;
+    font-size: clamp(34px, 5.2vw, 58px);
+    line-height: 1.1;
     color: var(--primary);
     text-transform: lowercase;
-    margin-bottom: 36px;
-    text-shadow: 0 1px 0 rgba(255,255,255,0.55), 0 -1.5px 1px rgba(0,0,0,0.2);
+    margin-bottom: 32px;
   }
-
-  .divider {
-    width: 46px;
-    height: 1px;
-    background: var(--primary);
-    opacity: 0.4;
-    margin: 0 auto 36px;
-  }
-
+  .divider { width: 46px; height: 1px; background: var(--primary); opacity: 0.4; margin: 0 auto 32px; }
   .placeholder-copy {
     font-family: 'Konstytucyja', serif;
     font-size: clamp(15px, 1.6vw, 18px);
     line-height: 1.75;
     color: var(--primary);
     opacity: 0.85;
-    max-width: 560px;
+    max-width: 520px;
     margin: 0 auto;
   }
-
   .placeholder-tag {
     display: inline-block;
-    margin-top: 34px;
+    margin-top: 32px;
     font-family: 'Konstytucyja', serif;
     font-size: 12px;
     letter-spacing: 0.08em;
@@ -369,253 +348,238 @@
     padding: 6px 16px;
   }
 
-  @media (max-width: 640px) {
-    .event-block { margin-bottom: 40px; }
-    .interior { padding-top: calc(var(--nav-h) + 44px); }
+  /* Mobile: sidebar becomes a bottom-fixed scrollable icon strip */
+  @media (max-width: 860px) {
+    .sidebar {
+      top: auto; bottom: 0; left: 0; right: 0; width: 100%; height: 76px;
+      flex-direction: row;
+      align-items: center;
+      border-right: none;
+      border-top: 1px solid rgba(243,236,225,0.1);
+      padding: 0;
+      overflow-x: auto;
+      overflow-y: hidden;
+    }
+    .sidebar-contents-link {
+      flex: 0 0 auto;
+      flex-direction: column;
+      gap: 4px;
+      padding: 0 18px;
+      margin: 0;
+      border-bottom: none;
+      border-right: 1px solid rgba(243,236,225,0.1);
+      height: 100%;
+      justify-content: center;
+    }
+    .sidebar-list { flex-direction: row; height: 100%; }
+    .sidebar-list button {
+      flex-direction: column;
+      gap: 4px;
+      padding: 0 16px;
+      white-space: nowrap;
+      border-left: none;
+      border-top: 2px solid transparent;
+      justify-content: center;
+      height: 100%;
+    }
+    .sidebar-list button.active { border-left-color: transparent; border-top-color: var(--cream); }
+    .app-main { margin-left: 0; padding-bottom: 76px; }
+    .chapter-inner { padding-top: 70px; }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .bg, .home-content, .scroll-cue, .fade-up { animation: none !important; opacity: 1 !important; transform: none !important; }
+    .book-cover { transition: none !important; }
+    .cover-tap { animation: none !important; }
   }
 
-  body:focus-visible, button:focus-visible {
-    outline: 2px solid var(--cream);
-    outline-offset: 3px;
-  }
+  :focus-visible { outline: 2px solid var(--cream); outline-offset: 3px; }
 </style>
 </head>
 <body>
 
-  <!-- ===== TOP NAV ===== -->
-  <nav class="site-nav" id="siteNav">
-    <div class="nav-track">
-      <ul class="nav-list" id="navList">
-        <li><button data-tab="homepage" class="active">Homepage</button></li>
-        <li><button data-tab="itinerary">Itinerary</button></li>
-        <li><button data-tab="accommodations">Accommodations</button></li>
-        <li><button data-tab="travel">Travel</button></li>
-        <li><button data-tab="barcelona">Barcelona Recommendations</button></li>
-        <li><button data-tab="qa">Questions &amp; Answers</button></li>
-        <li><button data-tab="registry">Registry</button></li>
-        <li><button data-tab="rsvp">RSVP</button></li>
-        <li><button data-tab="gallery">Gallery</button></li>
-      </ul>
-    </div>
-  </nav>
+  <!-- ============ SCREENS 1 & 2: COVER + TOC ============ -->
+  <!-- Password gate is handled upstream by the Cloudflare Worker; this page
+       loads straight into the cover once the Worker's auth cookie is present. -->
+  <section id="screen-book">
+    <div class="book-stage">
 
-  <!-- ===== HOMEPAGE ===== -->
-  <section class="panel active" id="panel-homepage" data-panel="homepage">
-    <div class="homepage">
-      <div class="bg"></div>
-      <div class="scrim-dark"></div>
-
-      <div class="home-content">
-        <div class="eyebrow-line">the marriage of Alexandra and Justin</div>
-        <div class="big-date">September 3<sup style="font-size:0.4em;">rd</sup> 2027</div>
-      </div>
-
-      <div class="scroll-cue" id="scrollCue">
-        <svg class="chevron" viewBox="0 0 14 8" xmlns="http://www.w3.org/2000/svg">
-          <polyline points="1,1 7,7 13,1" fill="none" stroke="rgba(243,236,225,0.65)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
-        </svg>
-      </div>
-    </div>
-
-    <div class="scrollpage">
-      <div class="bg-light"></div>
-      <div class="scrim-light"></div>
-
-      <div class="invite-content">
-        <div class="invite-line fade-up">You are cordially invited to <span class="script">Catalonia, Spain</span> to celebrate</div>
-
-        <div class="event-block fade-up">
-          <div class="event-name">The Welcome Party</div>
-          <div class="event-city">Barcelona</div>
-          <div class="event-date">September 1<sup style="font-size:0.6em;">st</sup> 2027</div>
+      <div class="book-cover" id="bookCover">
+        <div class="bg"></div>
+        <div class="scrim-dark"></div>
+        <div class="cover-shade"></div>
+        <div class="cover-content">
+          <div class="eyebrow-line">the marriage of Alexandra and Justin</div>
+          <div class="big-date">September 3<sup style="font-size:0.4em;">rd</sup> 2027</div>
+          <div class="cover-tap"><span class="leaf"></span> tap to open <span class="leaf"></span></div>
         </div>
+      </div>
 
-        <div class="event-block fade-up">
-          <div class="event-name">The Wedding</div>
-          <div class="event-city">El Convent de Blanes</div>
-          <div class="event-date">September 3<sup style="font-size:0.6em;">rd</sup> 2027</div>
+      <div class="book-toc">
+        <div class="bg-light"></div>
+        <div class="scrim-light"></div>
+        <div class="toc-inner">
+          <div class="toc-kicker">catalonia, spain</div>
+          <div class="toc-title">table of contents</div>
+
+          <div class="toc-grid" id="tocGrid"><!-- injected by JS --></div>
         </div>
-
-        <div class="coming-soon-line fade-up">Use the menu above to explore itinerary, travel, and accommodation details</div>
       </div>
+
     </div>
   </section>
 
-  <!-- ===== ITINERARY ===== -->
-  <section class="panel" id="panel-itinerary" data-panel="itinerary">
-    <div class="interior">
-      <div class="bg-light"></div>
-      <div class="scrim-light"></div>
-      <div class="interior-inner">
-        <div class="page-kicker">the plan</div>
-        <h1 class="page-title">itinerary</h1>
-        <div class="divider"></div>
-        <p class="placeholder-copy">A day-by-day schedule for the welcome party in Barcelona and the wedding weekend at El Convent de Blanes will live here — times, dress code, and what to expect at each event.</p>
-        <span class="placeholder-tag">content pending</span>
-      </div>
-    </div>
-  </section>
+  <!-- ============ SCREEN 4: CHAPTER APP ============ -->
+  <section id="screen-app">
+    <nav class="sidebar" id="sidebar">
+      <button class="sidebar-contents-link" id="toContents">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M4 4.5C4 4.5 7 3 12 3s8 1.5 8 1.5v16S17 19 12 19s-8 1.5-8 1.5v-16Z"/><path d="M12 3v16"/></svg>
+        Contents
+      </button>
+      <ul class="sidebar-list" id="sidebarList"><!-- injected by JS --></ul>
+    </nav>
 
-  <!-- ===== ACCOMMODATIONS ===== -->
-  <section class="panel" id="panel-accommodations" data-panel="accommodations">
-    <div class="interior">
-      <div class="bg-light"></div>
-      <div class="scrim-light"></div>
-      <div class="interior-inner">
-        <div class="page-kicker">where to stay</div>
-        <h1 class="page-title">accommodations</h1>
-        <div class="divider"></div>
-        <p class="placeholder-copy">Recommended hotels in Barcelona and near Blanes, including our room block details, booking links, and price ranges, will be listed here.</p>
-        <span class="placeholder-tag">content pending</span>
-      </div>
-    </div>
-  </section>
-
-  <!-- ===== TRAVEL ===== -->
-  <section class="panel" id="panel-travel" data-panel="travel">
-    <div class="interior">
-      <div class="bg-light"></div>
-      <div class="scrim-light"></div>
-      <div class="interior-inner">
-        <div class="page-kicker">getting there</div>
-        <h1 class="page-title">travel</h1>
-        <div class="divider"></div>
-        <p class="placeholder-copy">Flight guidance, airport information, and ground transportation between Barcelona and Blanes will be detailed here.</p>
-        <span class="placeholder-tag">content pending</span>
-      </div>
-    </div>
-  </section>
-
-  <!-- ===== BARCELONA RECOMMENDATIONS ===== -->
-  <section class="panel" id="panel-barcelona" data-panel="barcelona">
-    <div class="interior">
-      <div class="bg-light"></div>
-      <div class="scrim-light"></div>
-      <div class="interior-inner">
-        <div class="page-kicker">while you're in town</div>
-        <h1 class="page-title">barcelona recommendations</h1>
-        <div class="divider"></div>
-        <p class="placeholder-copy">Our favorite restaurants, bars, sights, and things to do around Barcelona for guests extending their stay will be curated here.</p>
-        <span class="placeholder-tag">content pending</span>
-      </div>
-    </div>
-  </section>
-
-  <!-- ===== QUESTIONS & ANSWERS ===== -->
-  <section class="panel" id="panel-qa" data-panel="qa">
-    <div class="interior">
-      <div class="bg-light"></div>
-      <div class="scrim-light"></div>
-      <div class="interior-inner">
-        <div class="page-kicker">good to know</div>
-        <h1 class="page-title">questions &amp; answers</h1>
-        <div class="divider"></div>
-        <p class="placeholder-copy">Answers to common questions — dress code, weather, kids policy, plus-ones, and more — will be gathered here.</p>
-        <span class="placeholder-tag">content pending</span>
-      </div>
-    </div>
-  </section>
-
-  <!-- ===== REGISTRY ===== -->
-  <section class="panel" id="panel-registry" data-panel="registry">
-    <div class="interior">
-      <div class="bg-light"></div>
-      <div class="scrim-light"></div>
-      <div class="interior-inner">
-        <div class="page-kicker">a note on gifts</div>
-        <h1 class="page-title">registry</h1>
-        <div class="divider"></div>
-        <p class="placeholder-copy">Registry details and links will be shared here.</p>
-        <span class="placeholder-tag">content pending</span>
-      </div>
-    </div>
-  </section>
-
-  <!-- ===== RSVP ===== -->
-  <section class="panel" id="panel-rsvp" data-panel="rsvp">
-    <div class="interior">
-      <div class="bg-light"></div>
-      <div class="scrim-light"></div>
-      <div class="interior-inner">
-        <div class="page-kicker">let us know</div>
-        <h1 class="page-title">rsvp</h1>
-        <div class="divider"></div>
-        <p class="placeholder-copy">The RSVP form will live here, so guests can confirm attendance for the welcome party and wedding.</p>
-        <span class="placeholder-tag">content pending</span>
-      </div>
-    </div>
-  </section>
-
-  <!-- ===== GALLERY ===== -->
-  <section class="panel" id="panel-gallery" data-panel="gallery">
-    <div class="interior">
-      <div class="bg-light"></div>
-      <div class="scrim-light"></div>
-      <div class="interior-inner">
-        <div class="page-kicker">a few favorites</div>
-        <h1 class="page-title">gallery</h1>
-        <div class="divider"></div>
-        <p class="placeholder-copy">A photo gallery of Alexandra and Justin will be added here.</p>
-        <span class="placeholder-tag">content pending</span>
-      </div>
+    <div class="app-main">
+      <div id="chaptersMount"></div>
     </div>
   </section>
 
 <script>
-  // ---------- Tab switching ----------
-  const navButtons = document.querySelectorAll('.nav-list button');
-  const panels = document.querySelectorAll('.panel');
-  const nav = document.getElementById('siteNav');
+  // ============ CONFIG ============
+  // Password gate lives entirely in the Cloudflare Worker now — nothing to
+  // configure here.
 
-  function showTab(tabId, updateHash = true) {
-    panels.forEach(p => p.classList.toggle('active', p.dataset.panel === tabId));
-    navButtons.forEach(b => b.classList.toggle('active', b.dataset.tab === tabId));
-    nav.classList.toggle('solid', tabId !== 'homepage');
+  const CHAPTERS = [
+    {
+      id: 'itinerary', num: 'I', title: 'Itinerary', kicker: 'the plan',
+      icon: `<path d="M12 4v6l4 2"/><circle cx="12" cy="12" r="8.5"/>`,
+      copy: `A day-by-day schedule for the welcome party in Barcelona and the wedding weekend at El Convent de Blanes will live here — times, dress code, and what to expect at each event.`
+    },
+    {
+      id: 'accommodations', num: 'II', title: 'Accommodations', kicker: 'where to stay',
+      icon: `<path d="M4 20v-9a2 2 0 0 1 2-2h5v6"/><path d="M4 15h16v5"/><path d="M11 9a3 3 0 0 1 3-3h4a2 2 0 0 1 2 2v3"/><circle cx="7.5" cy="12.5" r="1"/>`,
+      copy: `Recommended hotels in Barcelona and near Blanes, including our room block details, booking links, and price ranges, will be listed here.`
+    },
+    {
+      id: 'travel', num: 'III', title: 'Travel', kicker: 'getting there',
+      icon: `<path d="M12 3l1.8 6.2L20 11l-6.2 1.8L12 19l-1.8-6.2L4 11l6.2-1.8L12 3Z"/>`,
+      copy: `Flight guidance, airport information, and ground transportation between Barcelona and Blanes will be detailed here.`
+    },
+    {
+      id: 'barcelona', num: 'IV', title: 'Barcelona Recommendations', kicker: "while you're in town",
+      icon: `<circle cx="12" cy="12" r="4"/><path d="M12 3v2.2M12 18.8V21M3 12h2.2M18.8 12H21M5.9 5.9l1.5 1.5M16.6 16.6l1.5 1.5M18.1 5.9l-1.5 1.5M7.4 16.6l-1.5 1.5"/>`,
+      copy: `Our favorite restaurants, bars, sights, and things to do around Barcelona for guests extending their stay will be curated here.`
+    },
+    {
+      id: 'qa', num: 'V', title: 'Questions & Answers', kicker: 'good to know',
+      icon: `<path d="M12 17.5v.01"/><path d="M9 9.3a3 3 0 1 1 4.2 2.7c-1 .5-1.2 1-1.2 2"/><circle cx="12" cy="12" r="8.5"/>`,
+      copy: `Answers to common questions — dress code, weather, kids policy, plus-ones, and more — will be gathered here.`
+    },
+    {
+      id: 'registry', num: 'VI', title: 'Registry', kicker: 'a note on gifts',
+      icon: `<rect x="4" y="9" width="16" height="4" rx="0.5"/><rect x="5" y="13" width="14" height="7" rx="0.5"/><path d="M12 9v11"/><path d="M12 9C10.5 5.5 6 6 6 8.5S9.5 9 12 9Z"/><path d="M12 9c1.5-3.5 6-3 6-0.5S14.5 9 12 9Z"/>`,
+      copy: `Registry details and links will be shared here.`
+    },
+    {
+      id: 'rsvp', num: 'VII', title: 'RSVP', kicker: 'let us know',
+      icon: `<rect x="3.5" y="6" width="17" height="12.5" rx="0.5"/><path d="M3.5 6.5 12 13l8.5-6.5"/><circle cx="17.5" cy="16" r="2.6"/><path d="M16.4 16 17.2 16.8 18.7 15.2"/>`,
+      copy: `The RSVP form will live here, so guests can confirm attendance for the welcome party and wedding.`
+    },
+    {
+      id: 'gallery', num: 'VIII', title: 'Gallery', kicker: 'a few favorites',
+      icon: `<rect x="4" y="4.5" width="16" height="15" rx="0.5"/><circle cx="9" cy="10" r="1.6"/><path d="M4.5 16.5 9.5 12l3 2.6 3.5-3.6 3.5 4"/>`,
+      copy: `A photo gallery of Alexandra and Justin will be added here.`
+    },
+  ];
+
+  // ============ RENDER TOC + SIDEBAR + CHAPTERS ============
+  const iconSvg = (inner) =>
+    `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">${inner}</svg>`;
+
+  const tocGrid = document.getElementById('tocGrid');
+  const sidebarList = document.getElementById('sidebarList');
+  const chaptersMount = document.getElementById('chaptersMount');
+
+  CHAPTERS.forEach(ch => {
+    // TOC medallion tile
+    const tocBtn = document.createElement('button');
+    tocBtn.className = 'toc-item';
+    tocBtn.dataset.target = ch.id;
+    tocBtn.innerHTML = `
+      <div class="toc-medallion" style="color:var(--primary)">${iconSvg(ch.icon)}</div>
+      <div class="toc-num">${ch.num}</div>
+      <div class="toc-label">${ch.title}</div>
+    `;
+    tocGrid.appendChild(tocBtn);
+
+    // Sidebar item
+    const li = document.createElement('li');
+    li.innerHTML = `<button data-target="${ch.id}" style="color:inherit">${iconSvg(ch.icon)}<span>${ch.title}</span></button>`;
+    sidebarList.appendChild(li);
+
+    // Chapter panel
+    const panel = document.createElement('div');
+    panel.className = 'chapter-panel';
+    panel.dataset.panel = ch.id;
+    panel.innerHTML = `
+      <div class="bg-light"></div>
+      <div class="scrim-light"></div>
+      <div class="chapter-inner">
+        <div class="page-kicker">${ch.kicker}</div>
+        <h1 class="page-title">chapter ${ch.num} — ${ch.title.toLowerCase()}</h1>
+        <div class="divider"></div>
+        <p class="placeholder-copy">${ch.copy}</p>
+        <span class="placeholder-tag">content pending</span>
+      </div>
+    `;
+    chaptersMount.appendChild(panel);
+  });
+
+  // ============ SCREEN ELEMENTS ============
+  const screenBook = document.getElementById('screen-book');
+  const screenApp = document.getElementById('screen-app');
+  const bookCover = document.getElementById('bookCover');
+
+  // ============ SCREEN 1 -> 2: cover opens once ============
+  let opened = false;
+  function openCover() {
+    if (opened) return;
+    opened = true;
+    bookCover.classList.add('opened');
+  }
+  bookCover.addEventListener('click', openCover);
+
+  // ============ SCREEN 2 -> 3: pick a chapter ============
+  function goToChapter(id) {
+    screenBook.classList.remove('active');
+    screenApp.classList.add('active');
+    showChapter(id);
+  }
+
+  document.getElementById('tocGrid').addEventListener('click', (e) => {
+    const btn = e.target.closest('button[data-target]');
+    if (btn) goToChapter(btn.dataset.target);
+  });
+
+  // ============ Chapter switching within app ============
+  const chapterButtons = () => document.querySelectorAll('#sidebarList button[data-target]');
+  const chapterPanels = () => document.querySelectorAll('.chapter-panel');
+
+  function showChapter(id) {
+    chapterPanels().forEach(p => p.classList.toggle('active', p.dataset.panel === id));
+    chapterButtons().forEach(b => b.classList.toggle('active', b.dataset.target === id));
     window.scrollTo({ top: 0, behavior: 'instant' in window ? 'instant' : 'auto' });
-    if (updateHash) history.replaceState(null, '', '#' + tabId);
+    history.replaceState(null, '', '#' + id);
   }
 
-  navButtons.forEach(btn => {
-    btn.addEventListener('click', () => showTab(btn.dataset.tab));
+  document.getElementById('sidebarList').addEventListener('click', (e) => {
+    const btn = e.target.closest('button[data-target]');
+    if (btn) showChapter(btn.dataset.target);
   });
 
-  // Deep-link support: index.html#itinerary etc.
-  const initial = location.hash.replace('#', '');
-  const validTabs = Array.from(navButtons).map(b => b.dataset.tab);
-  if (validTabs.includes(initial)) {
-    showTab(initial, false);
-  }
-
-  // Darken nav once user scrolls past hero on the homepage tab
-  window.addEventListener('scroll', () => {
-    const activePanel = document.querySelector('.panel.active');
-    if (activePanel && activePanel.dataset.panel === 'homepage') {
-      nav.classList.toggle('solid', window.scrollY > window.innerHeight * 0.7);
-    }
-  });
-
-  // ---------- Homepage fade-ins ----------
-  const fadeEls = document.querySelectorAll('.fade-up');
-  fadeEls.forEach((el, i) => {
-    el.style.transitionDelay = (i * 0.15) + 's';
-  });
-
-  const observer = new IntersectionObserver((entries) => {
-    entries.forEach((entry) => {
-      if (entry.isIntersecting) {
-        entry.target.classList.add('is-visible');
-      }
-    });
-  }, { threshold: 0.2 });
-
-  fadeEls.forEach((el) => observer.observe(el));
-
-  document.getElementById('scrollCue').addEventListener('click', () => {
-    document.querySelector('.scrollpage').scrollIntoView({ behavior: 'smooth' });
+  // Contents link: back to TOC (no cover replay — it's already open)
+  document.getElementById('toContents').addEventListener('click', () => {
+    screenApp.classList.remove('active');
+    screenBook.classList.add('active');
   });
 </script>
 
