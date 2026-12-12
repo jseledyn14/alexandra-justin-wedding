@@ -85,7 +85,7 @@ export default {
       if (submitted === env.SITE_PASSWORD) {
         const response = new Response(null, {
           status: 303,
-          headers: { Location: "/" },
+          headers: { Location: url.pathname + url.search },
         });
         response.headers.append(
           "Set-Cookie",

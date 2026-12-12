@@ -226,166 +226,7 @@
     line-height: 1.3;
   }
 
-  /* ============ SCREEN 4: CHAPTER APP (left nav) ============ */
-  #screen-app {
-    position: fixed; inset: 0; z-index: 30;
-    display: none;
-  }
-  #screen-app.active { display: block; }
-
-  .sidebar {
-    position: fixed;
-    top: 0; left: 0; bottom: 0;
-    width: var(--sidebar-w);
-    background: var(--ink);
-    border-right: 1px solid rgba(243,236,225,0.1);
-    z-index: 10;
-    display: flex;
-    flex-direction: column;
-    padding: 30px 0;
-    overflow-y: auto;
-  }
-  .sidebar-contents-link {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    background: none;
-    border: none;
-    color: rgba(243,236,225,0.55);
-    font-family: 'Konstytucyja', serif;
-    font-size: 12px;
-    letter-spacing: 0.1em;
-    cursor: pointer;
-    padding: 0 26px 22px;
-    margin-bottom: 18px;
-    border-bottom: 1px solid rgba(243,236,225,0.1);
-    transition: color 0.3s ease;
-  }
-  .sidebar-contents-link:hover { color: var(--cream); }
-  .sidebar-contents-link svg { width: 15px; height: 15px; flex-shrink: 0; }
-
-  .sidebar-list {
-    list-style: none;
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-  }
-  .sidebar-list button {
-    width: 100%;
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    background: none;
-    border: none;
-    color: rgba(243,236,225,0.6);
-    font-family: 'Konstytucyja', serif;
-    font-size: 13px;
-    letter-spacing: 0.02em;
-    text-align: left;
-    cursor: pointer;
-    padding: 11px 26px;
-    border-left: 2px solid transparent;
-    transition: color 0.3s ease, border-color 0.3s ease, background 0.3s ease;
-  }
-  .sidebar-list button svg { width: 18px; height: 18px; flex-shrink: 0; opacity: 0.85; }
-  .sidebar-list button:hover { color: var(--cream); background: rgba(243,236,225,0.04); }
-  .sidebar-list button.active {
-    color: var(--cream);
-    border-left-color: var(--cream);
-    background: rgba(243,236,225,0.06);
-  }
-
-  .app-main {
-    margin-left: var(--sidebar-w);
-    min-height: 100vh;
-    position: relative;
-  }
-
-  .chapter-panel { display: none; position: relative; min-height: 100vh; }
-  .chapter-panel.active { display: block; }
-
-  .chapter-inner {
-    position: relative; z-index: 2;
-    max-width: 700px;
-    margin: 0 auto;
-    padding: 100px 28px 110px;
-    text-align: center;
-  }
-  .page-kicker {
-    font-family: 'Freebooter Script', cursive;
-    font-size: clamp(24px, 3.2vw, 34px);
-    color: var(--primary);
-    margin-bottom: 6px;
-  }
-  .page-title {
-    font-family: 'Rothenburg Decorative', serif;
-    font-size: clamp(34px, 5.2vw, 58px);
-    line-height: 1.1;
-    color: var(--primary);
-    text-transform: lowercase;
-    margin-bottom: 32px;
-  }
-  .divider { width: 46px; height: 1px; background: var(--primary); opacity: 0.4; margin: 0 auto 32px; }
-  .placeholder-copy {
-    font-family: 'Konstytucyja', serif;
-    font-size: clamp(15px, 1.6vw, 18px);
-    line-height: 1.75;
-    color: var(--primary);
-    opacity: 0.85;
-    max-width: 520px;
-    margin: 0 auto;
-  }
-  .placeholder-tag {
-    display: inline-block;
-    margin-top: 32px;
-    font-family: 'Konstytucyja', serif;
-    font-size: 12px;
-    letter-spacing: 0.08em;
-    color: var(--primary);
-    opacity: 0.5;
-    border: 1px solid rgba(95,29,8,0.35);
-    border-radius: 999px;
-    padding: 6px 16px;
-  }
-
-  /* Mobile: sidebar becomes a bottom-fixed scrollable icon strip */
-  @media (max-width: 860px) {
-    .sidebar {
-      top: auto; bottom: 0; left: 0; right: 0; width: 100%; height: 76px;
-      flex-direction: row;
-      align-items: center;
-      border-right: none;
-      border-top: 1px solid rgba(243,236,225,0.1);
-      padding: 0;
-      overflow-x: auto;
-      overflow-y: hidden;
-    }
-    .sidebar-contents-link {
-      flex: 0 0 auto;
-      flex-direction: column;
-      gap: 4px;
-      padding: 0 18px;
-      margin: 0;
-      border-bottom: none;
-      border-right: 1px solid rgba(243,236,225,0.1);
-      height: 100%;
-      justify-content: center;
-    }
-    .sidebar-list { flex-direction: row; height: 100%; }
-    .sidebar-list button {
-      flex-direction: column;
-      gap: 4px;
-      padding: 0 16px;
-      white-space: nowrap;
-      border-left: none;
-      border-top: 2px solid transparent;
-      justify-content: center;
-      height: 100%;
-    }
-    .sidebar-list button.active { border-left-color: transparent; border-top-color: var(--cream); }
-    .app-main { margin-left: 0; padding-bottom: 76px; }
-    .chapter-inner { padding-top: 70px; }
-  }
+  a.toc-item { text-decoration: none; }
 
   @media (prefers-reduced-motion: reduce) {
     .book-cover { transition: none !important; }
@@ -428,118 +269,23 @@
     </div>
   </section>
 
-  <!-- ============ SCREEN 4: CHAPTER APP ============ -->
-  <section id="screen-app">
-    <nav class="sidebar" id="sidebar">
-      <button class="sidebar-contents-link" id="toContents">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M4 4.5C4 4.5 7 3 12 3s8 1.5 8 1.5v16S17 19 12 19s-8 1.5-8 1.5v-16Z"/><path d="M12 3v16"/></svg>
-        Contents
-      </button>
-      <ul class="sidebar-list" id="sidebarList"><!-- injected by JS --></ul>
-    </nav>
-
-    <div class="app-main">
-      <div id="chaptersMount"></div>
-    </div>
-  </section>
-
+<script src="/assets/site.js"></script>
 <script>
-  // ============ CONFIG ============
-  // Password gate lives entirely in the Cloudflare Worker now — nothing to
-  // configure here.
-
-  const CHAPTERS = [
-    {
-      id: 'itinerary', num: 'I', title: 'Itinerary', kicker: 'the plan',
-      icon: `<path d="M12 4v6l4 2"/><circle cx="12" cy="12" r="8.5"/>`,
-      copy: `A day-by-day schedule for the welcome party in Barcelona and the wedding weekend at El Convent de Blanes will live here — times, dress code, and what to expect at each event.`
-    },
-    {
-      id: 'accommodations', num: 'II', title: 'Accommodations', kicker: 'where to stay',
-      icon: `<path d="M4 20v-9a2 2 0 0 1 2-2h5v6"/><path d="M4 15h16v5"/><path d="M11 9a3 3 0 0 1 3-3h4a2 2 0 0 1 2 2v3"/><circle cx="7.5" cy="12.5" r="1"/>`,
-      copy: `Recommended hotels in Barcelona and near Blanes, including our room block details, booking links, and price ranges, will be listed here.`
-    },
-    {
-      id: 'travel', num: 'III', title: 'Travel', kicker: 'getting there',
-      icon: `<path d="M12 3l1.8 6.2L20 11l-6.2 1.8L12 19l-1.8-6.2L4 11l6.2-1.8L12 3Z"/>`,
-      copy: `Flight guidance, airport information, and ground transportation between Barcelona and Blanes will be detailed here.`
-    },
-    {
-      id: 'barcelona', num: 'IV', title: 'Barcelona Recommendations', kicker: "while you're in town",
-      icon: `<circle cx="12" cy="12" r="4"/><path d="M12 3v2.2M12 18.8V21M3 12h2.2M18.8 12H21M5.9 5.9l1.5 1.5M16.6 16.6l1.5 1.5M18.1 5.9l-1.5 1.5M7.4 16.6l-1.5 1.5"/>`,
-      copy: `Our favorite restaurants, bars, sights, and things to do around Barcelona for guests extending their stay will be curated here.`
-    },
-    {
-      id: 'qa', num: 'V', title: 'Questions & Answers', kicker: 'good to know',
-      icon: `<path d="M12 17.5v.01"/><path d="M9 9.3a3 3 0 1 1 4.2 2.7c-1 .5-1.2 1-1.2 2"/><circle cx="12" cy="12" r="8.5"/>`,
-      copy: `Answers to common questions — dress code, weather, kids policy, plus-ones, and more — will be gathered here.`
-    },
-    {
-      id: 'registry', num: 'VI', title: 'Registry', kicker: 'a note on gifts',
-      icon: `<rect x="4" y="9" width="16" height="4" rx="0.5"/><rect x="5" y="13" width="14" height="7" rx="0.5"/><path d="M12 9v11"/><path d="M12 9C10.5 5.5 6 6 6 8.5S9.5 9 12 9Z"/><path d="M12 9c1.5-3.5 6-3 6-0.5S14.5 9 12 9Z"/>`,
-      copy: `Registry details and links will be shared here.`
-    },
-    {
-      id: 'rsvp', num: 'VII', title: 'RSVP', kicker: 'let us know',
-      icon: `<rect x="3.5" y="6" width="17" height="12.5" rx="0.5"/><path d="M3.5 6.5 12 13l8.5-6.5"/><circle cx="17.5" cy="16" r="2.6"/><path d="M16.4 16 17.2 16.8 18.7 15.2"/>`,
-      copy: `The RSVP form will live here, so guests can confirm attendance for the welcome party and wedding.`
-    },
-    {
-      id: 'gallery', num: 'VIII', title: 'Gallery', kicker: 'a few favorites',
-      icon: `<rect x="4" y="4.5" width="16" height="15" rx="0.5"/><circle cx="9" cy="10" r="1.6"/><path d="M4.5 16.5 9.5 12l3 2.6 3.5-3.6 3.5 4"/>`,
-      copy: `A photo gallery of Alexandra and Justin will be added here.`
-    },
-  ];
-
-  // ============ RENDER TOC + SIDEBAR + CHAPTERS ============
-  const iconSvg = (inner) =>
-    `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">${inner}</svg>`;
-
+  // Table of contents is built from PAGES (assets/site.js); each tile is a real link to its own page.
   const tocGrid = document.getElementById('tocGrid');
-  const sidebarList = document.getElementById('sidebarList');
-  const chaptersMount = document.getElementById('chaptersMount');
-
-  CHAPTERS.forEach(ch => {
-    // TOC medallion tile
-    const tocBtn = document.createElement('button');
-    tocBtn.className = 'toc-item';
-    tocBtn.dataset.target = ch.id;
-    tocBtn.innerHTML = `
-      <div class="toc-medallion" style="color:var(--primary)">${iconSvg(ch.icon)}</div>
-      <div class="toc-num">${ch.num}</div>
-      <div class="toc-label">${ch.title}</div>
-    `;
-    tocGrid.appendChild(tocBtn);
-
-    // Sidebar item
-    const li = document.createElement('li');
-    li.innerHTML = `<button data-target="${ch.id}" style="color:inherit">${iconSvg(ch.icon)}<span>${ch.title}</span></button>`;
-    sidebarList.appendChild(li);
-
-    // Chapter panel
-    const panel = document.createElement('div');
-    panel.className = 'chapter-panel';
-    panel.dataset.panel = ch.id;
-    panel.innerHTML = `
-      <div class="bg-light"></div>
-      <div class="scrim-light"></div>
-      <div class="chapter-inner">
-        <div class="page-kicker">${ch.kicker}</div>
-        <h1 class="page-title">chapter ${ch.num} — ${ch.title.toLowerCase()}</h1>
-        <div class="divider"></div>
-        <p class="placeholder-copy">${ch.copy}</p>
-        <span class="placeholder-tag">content pending</span>
-      </div>
-    `;
-    chaptersMount.appendChild(panel);
+  PAGES.forEach(p => {
+    const a = document.createElement('a');
+    a.className = 'toc-item';
+    a.href = `/${p.id}/`;
+    a.innerHTML = `
+      <div class="toc-medallion" style="color:var(--primary)">${iconSvg(p.icon)}</div>
+      <div class="toc-num">${p.num}</div>
+      <div class="toc-label">${p.title}</div>`;
+    tocGrid.appendChild(a);
   });
 
-  // ============ SCREEN ELEMENTS ============
-  const screenBook = document.getElementById('screen-book');
-  const screenApp = document.getElementById('screen-app');
+  // Cover opens once. Arriving from a page's "Contents" link (/#contents) skips the cover.
   const bookCover = document.getElementById('bookCover');
-
-  // ============ SCREEN 1 -> 2: cover opens once ============
   let opened = false;
   function openCover() {
     if (opened) return;
@@ -547,40 +293,11 @@
     bookCover.classList.add('opened');
   }
   bookCover.addEventListener('click', openCover);
-
-  // ============ SCREEN 2 -> 3: pick a chapter ============
-  function goToChapter(id) {
-    screenBook.classList.remove('active');
-    screenApp.classList.add('active');
-    showChapter(id);
+  if (location.hash === '#contents') {
+    bookCover.style.transition = 'none';
+    openCover();
+    requestAnimationFrame(() => requestAnimationFrame(() => { bookCover.style.transition = ''; }));
   }
-
-  document.getElementById('tocGrid').addEventListener('click', (e) => {
-    const btn = e.target.closest('button[data-target]');
-    if (btn) goToChapter(btn.dataset.target);
-  });
-
-  // ============ Chapter switching within app ============
-  const chapterButtons = () => document.querySelectorAll('#sidebarList button[data-target]');
-  const chapterPanels = () => document.querySelectorAll('.chapter-panel');
-
-  function showChapter(id) {
-    chapterPanels().forEach(p => p.classList.toggle('active', p.dataset.panel === id));
-    chapterButtons().forEach(b => b.classList.toggle('active', b.dataset.target === id));
-    window.scrollTo({ top: 0, behavior: 'instant' in window ? 'instant' : 'auto' });
-    history.replaceState(null, '', '#' + id);
-  }
-
-  document.getElementById('sidebarList').addEventListener('click', (e) => {
-    const btn = e.target.closest('button[data-target]');
-    if (btn) showChapter(btn.dataset.target);
-  });
-
-  // Contents link: back to TOC (no cover replay — it's already open)
-  document.getElementById('toContents').addEventListener('click', () => {
-    screenApp.classList.remove('active');
-    screenBook.classList.add('active');
-  });
 </script>
 
 </body>
