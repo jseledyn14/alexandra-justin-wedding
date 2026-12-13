@@ -2,7 +2,7 @@
    Airport at the bottom, downtown blown up in the middle, the convent "just north" at the top.
    Two compositions: 'wide' (landscape screens) and 'tall' (phones). Everything is drawn here, no map data. */
 (()=>{
-const NS='http://www.w3.org/2000/svg',INK='#5F1D08',PAPER='#F8F2E6',SEA='#E6D6BC';
+const CART_AR=0.8686,NS='http://www.w3.org/2000/svg',INK='#5F1D08',PAPER='#F8F2E6',SEA='#E6D6BC';
 const $=s=>document.querySelector(s);
 const el=(t,a={},p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e};
 const f=n=>Math.round(n*10)/10;
@@ -27,25 +27,29 @@ const L={
     blanesLab:[1250,300],cbLab:[1395,392],
     montjuic:[548,800],tibi:[330,272],hills:[[205,335,1],[470,215,1.05],[565,185,.9],[130,450,.85],[1010,215,1],[1090,180,1.1],[1170,250,.85],[1280,178,.95]],
     pines:[[1328,206],[1402,206],[1310,232],[1420,234],[515,790],[598,792],[1150,300],[1120,325],[262,360]],
-    roadA:[[360,872],[420,800],[442,700],[449,588]],roadA_lab:.18,
-    roadB:[[991,411],[1060,432],[1140,410],[1206,352],[1255,302],[1298,264],[1338,242]],
+    roadA:[[360,872],[400,820],[440,770],[480,735]],roadA_lab:.05,
+    roadB:[[1000,520],[1070,470],[1140,410],[1206,352],[1255,302],[1298,264],[1338,242]],
+    city:{c:[730,480],rx:360,ry:300,step:42,ang:45,name:[380,480],nameRot:-90,v:{church:[600,360,150],sagrada:[880,330,175],welcome:[580,650,150],bonay:[880,620,138]}},
     ship:[1150,820],serpent:[1410,585],compass:[1470,850],sea:[1240,700],maresme:[1085,292],bcn:[418,548],
     sides:{airport:-1,welcome:-1,church:-1,bonay:1,wedding:-1},
     sag:[255,-240],pgTop:-430,pgName:'Passeig de Gràcia',gvOff:'26%',
-    title:[46,40,1]},
+    title:[46,40,1],titleAt:[40,40],cart:[30,20,330],comp:[1440,830,240],
+    mounts:[[200,300,6,1],[420,230,5,.9],[600,170,4,.85],[860,200,4,.85],[1050,230,3,.8],[150,470,4,.85],[260,760,3,.8]]},
   tall:{W:1000,H:1880,top:120,ui:1.6,art:1.3,ds:1,dc:[480,930],fade:46,rough:3,B:.75,
     coast:[[1120,150],[1000,190],[930,240],[890,280],[930,300],[975,330],[965,372],[915,392],[895,440],[908,505],[930,600],[942,700],[936,800],[906,905],[846,1005],[758,1105],[660,1195],[562,1262],[468,1310],[376,1372],[286,1460],[198,1568],[120,1696],[56,1880]],
     close:[[56,1980],[1220,1980],[1220,150]],
-    airport:[165,1500],airAng:-52,convent:[872,330],palomera:[965,478],town:[[700,262],[742,250],[728,300],[780,282],[668,300],[762,322],[700,338]],
+    airport:[100,1600],airAng:-52,convent:[872,330],palomera:[965,478],town:[[700,262],[742,250],[728,300],[780,282],[668,300],[762,322],[700,338]],
     blanesLab:[800,420],cbLab:null,
     montjuic:[300,1290],tibi:[205,410],hills:[[80,320,1],[330,300,1.05],[470,370,.85],[60,500,.85],[540,240,.8]],
     pines:[[850,300],[960,300],[840,352],[245,1280],[358,1282],[610,330]],
-    roadA:[[182,1452],[130,1300],[150,1150],[195,1023]],roadA_lab:.15,
-    roadB:[[765,837],[805,760],[832,640],[850,540],[866,450],[882,392]],
+    roadA:[[112,1540],[118,1440],[160,1350],[225,1285]],roadA_lab:0,
+    roadB:[[790,700],[840,620],[862,540],[866,470],[882,392]],
+    city:{c:[470,960],rx:430,ry:410,step:50,ang:45,name:[62,1085],nameRot:-90,v:{church:[290,820,235],sagrada:[650,720,215],welcome:[280,1195,235],bonay:[630,1170,220]}},
     ship:[690,1490],serpent:[880,1230],compass:[840,1680],sea:[600,1790],maresme:null,bcn:null,
     sides:{airport:1,welcome:-1,church:-1,bonay:1,wedding:-1},
     sag:[300,-250],pgTop:-210,pgName:'Pg. de Gràcia',gvOff:'22%',gvDy:30,
-    title:[30,40,1.2]}
+    title:[30,40,1.2],titleAt:[40,150],cart:[30,125,380],comp:[800,1640,300],
+    mounts:[[640,330,5,.9],[520,520,3,.8],[95,640,4,.85]]}
 };
 
 /* ---------------- glyphs, drawn upright around (0,0) with the base at y=0 ---------------- */
@@ -118,7 +122,11 @@ function draw(){
   if(!inside(probe,seaPoly))N=N.map(n=>[-n[0],-n[1]]);
   const ink=el('g',{filter:'url(#rough)',stroke:INK,'stroke-linecap':'round','stroke-linejoin':'round',fill:'none'},art_);
   const water=el('g',{'clip-path':'url(#seaClip)'},ink);
-  [[9,1,.5,''],[19,1,.36,'10 6'],[31,1,.26,'2 7'],[46,.9,.16,'1 9']].forEach(([d,w,o,da])=>el('path',{d:pd(offset(coast,N,d*ui)),'stroke-width':w*ui,opacity:o,'stroke-dasharray':da},water));
+  (()=>{let h='';const st=1;
+    for(let i=0;i<coast.length;i+=st){const p=coast[i],n=N[i],L=(7+5*Math.sin(i*.29)+4*Math.sin(i*.07)+3*rnd())*ui;
+      h+=`M${f(p[0]+n[0]*2)} ${f(p[1]+n[1]*2)}L${f(p[0]+n[0]*L)} ${f(p[1]+n[1]*L)}`}
+    el('path',{d:h,'stroke-width':.8*ui,opacity:.7},water);
+    el('path',{d:pd(offset(coast,N,30*ui)),'stroke-width':.7*ui,opacity:.22,'stroke-dasharray':'1 6'},water);})();
   // little waves
   let wv='';for(let y=60;y<H;y+=78*ui)for(let x=60+((y/78)%2)*60;x<W;x+=140*ui){
     const p=[x+(rnd()-.5)*40*ui,y+(rnd()-.5)*20*ui];if(!inside(p,seaPoly)||distTo(p,coast)<70*ui)continue;
@@ -140,8 +148,8 @@ function draw(){
   el('path',{d:pd(roadA),'stroke-width':2.2*ui,'stroke-dasharray':`.1 ${8*ui}`},ink);
   el('path',{d:pd(roadB),'stroke-width':2.2*ui,'stroke-dasharray':`.1 ${8*ui}`},ink);
   const rp=el('path',{id:'rB',d:pd(roadB),fill:'none'},defs),ra=el('path',{id:'rA',d:pd(key==='tall'?roadA.slice().reverse():roadA),fill:'none'},defs);
-  const tB=el('text',{class:'lab serif it','font-size':f(16*ui),dy:f(-10*ui)},words);const tp=el('textPath',{href:'#rB',startOffset:'8%'},tB);tp.textContent='about 70 km up the coast';
-  const tA=el('text',{class:'lab serif it','font-size':f(16*ui),dy:f(-10*ui)},words);const ta=el('textPath',{href:'#rA',startOffset:(S.roadA_lab*100)+'%'},tA);ta.textContent='about 25 min by car';
+  
+  
 
   // the airport: one small runway under its seal
   (()=>{const [x,y]=S.airport,g=el('g',{transform:`translate(${x} ${y}) rotate(${S.airAng}) scale(${art*.55})`,'stroke-width':1.6*ui/(art*.55)},ink);
@@ -149,55 +157,71 @@ function draw(){
 
   // Blanes: the town, Sa Palomera, the convent with its cypresses
   const [cx,cy]=S.convent;
-  const conv=put('convent',cx,cy,1.25*art);conv.classList.add('bld');conv.dataset.id='wedding';
+  // venues are inked from photographs, like the Sagrada drawing
+  const pics=el('g',{},art_);
+  if(!defs.querySelector('#halo'))defs.insertAdjacentHTML('beforeend','<filter id="halo" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="14"/></filter>');
+  const halo=(x,cy,w,h)=>el('ellipse',{cx:f(x),cy:f(cy),rx:f(w*.55),ry:f(h*.55),fill:'#F4ECDD',opacity:.92,filter:'url(#halo)'},pics);
+  const inkImg=(file,ar,x,base,h,id)=>{const w=h*ar;halo(x,base-h/2,w,h);el('image',{href:'/map/'+file+'.png',x:f(x-w/2),y:f(base-h),width:f(w),height:f(h),class:'bld','data-id':id},pics);return h};
+  const convH=inkImg('convent',560/500,cx-20*art,cy+10*art,140*art,'wedding');
   text('Blanes',S.blanesLab[0],S.blanesLab[1],34*ui,'script',words,{'text-anchor':'middle'});
 
   // the sea's furniture
   if(S.bcn)text('Barcelona',S.bcn[0],S.bcn[1],60*ui,'script',words,{'text-anchor':'end'});
 
-  /* ---------- downtown, blown up ---------- */
-  const a=-18*Math.PI/180,ca=Math.cos(a),sa=Math.sin(a),ds=S.ds,[dx0,dy0]=S.dc;
-  const R=(u,v)=>[dx0+(u*ca-v*sa)*ds,dy0+(u*sa+v*ca)*ds];
-  const down=el('g',{},ink);
-  // the three streets, as double lines with trees
-  const street=(pts,w,id)=>{const s=catmull(pts.map(p=>R(...p)),6);
-    el('path',{d:pd(s),'stroke-width':2.4*ui,'stroke-dasharray':`.1 ${7*ui}`},down);
-    el('path',{id,d:pd(s),fill:'none',stroke:'none'},defs);return s};
-  street([[-315,0],[-150,0],[150,0],[315,0]],9,'sGV',true);
-  street([[-215,S.pgTop],[-215,(S.pgTop-40)/2],[-215,40]],8,'sPG',true);
-  street([[-223,108],[-226,200],[-205,290],[-178,365]],7,'sRB',true);
-  // Plaça de Catalunya
-  const pc=R(-217,74);el('circle',{cx:f(pc[0]),cy:f(pc[1]),r:f(30*ds),fill:PAPER,'stroke-width':1.7*ui},down);el('circle',{cx:f(pc[0]),cy:f(pc[1]),r:f(13*ds),'stroke-width':ui,opacity:.6},down);
-  // street names, lettered along the streets
-  const sname=(id,t,off,size,dy)=>{const e=el('text',{class:'lab script st','font-size':f(size*ui),dy:f(dy*ui)},words);el('textPath',{href:'#'+id,startOffset:off},e).textContent=t};
-  sname('sGV','Gran Via',S.gvOff,26,S.gvDy||-15);sname('sPG',S.pgName,'3%',23,-14);sname('sRB','La Rambla','34%',23,-13);
-  text('Pl. Catalunya',pc[0]-38*ds,pc[1]+12*ui,14*ui,'serif it',words,{'text-anchor':'end'});
-  // venues and the Sagrada Família, drawn upright
-  const B=1.35*ui*(S.B||1);
-  // the Sagrada Família: the 1906 drawing of the finished temple, inked in oxblood
-  const sg=R(...S.sag),sw=128*B,sh=sw*497/491;
-  el('image',{href:(window.SAGRADA_SRC||'/map/sagrada.png'),x:f(sg[0]-sw/2),y:f(sg[1]-sh+2*B),width:f(sw),height:f(sh),preserveAspectRatio:'xMidYMax meet'},down);
-  text('Sagrada Família',sg[0],sg[1]+22*ui,15*ui,'serif it',words,{'text-anchor':'middle'});
-  const V={welcome:{at:R(-45,-35),g:'cotton',h:62},bonay:{at:R(165,-35),g:'bonay',h:64},church:{at:R(25,-175),g:'church',h:84}};
-  for(const id in V){const o=V[id];const b=put(o.g,o.at[0],o.at[1],B);b.classList.add('bld');b.dataset.id=id;}
-  // walking routes between the three
-  const walk=(a,b,bend,lab,lp)=>{const m=[(a[0]+b[0])/2+bend[0]*ui,(a[1]+b[1])/2+bend[1]*ui];
-    el('path',{d:`M${f(a[0])} ${f(a[1])}Q${f(m[0])} ${f(m[1])} ${f(b[0])} ${f(b[1])}`,'stroke-width':2*ui,'stroke-dasharray':`.1 ${6*ui}`,opacity:.9},down);
-    const tx=.25*a[0]+.5*m[0]+.25*b[0],ty=.25*a[1]+.5*m[1]+.25*b[1],bl=Math.hypot(...bend)||1;
-  };
+  /* ---------- engraved mountains (after C. Inselin's map of Catalonia, c. 1700) ---------- */
+  (()=>{const mt=(x,y,s)=>{const w=11*s,h=15*s,gm=el('g',{transform:`translate(${f(x)} ${f(y)})`,'stroke-width':.9*ui},ink);
+      // a rounded sugar-loaf peak, lit from the left, its right flank hatched across like the engraving
+      let hatch='';for(let k=1;k<7;k++){const yy=-h+k*h/7.2,xx=w*Math.sqrt(k/7)*.92;hatch+=`M${f(xx*.15)} ${f(yy+1)}L${f(xx)} ${f(yy+1)}`}
+      gm.innerHTML=`<path d="M${f(-w)} 0C${f(-w*.75)} ${f(-h*.45)} ${f(-w*.35)} ${f(-h)} 0 ${f(-h)}C${f(w*.35)} ${f(-h)} ${f(w*.75)} ${f(-h*.45)} ${f(w)} 0" fill="${PAPER}"/><path d="${hatch}" opacity=".85"/><path d="M${f(w*.6)} 1q${f(w*.6)} 1 ${f(w*1.1)} -1" opacity=".55"/>`};
+    (S.mounts||[]).forEach(([x,y,n,sc])=>{for(let k=0;k<n;k++){const dx=(k%3-1)*20*sc*ui+(rnd()-.5)*8*ui,dy=Math.floor(k/3)*16*sc*ui+(k%2)*6*ui;mt(x+dx,y+dy,(.9+rnd()*.35)*sc*ui*.95)}});
+  })();
+  /* ---------- Barcelona: a faded Eixample grid under the three city venues ---------- */
+  const C=S.city,B=1.35*ui*(S.B||1);
+  (()=>{const [gx,gy]=C.c,step=C.step,blk=step*113.3/133.3,ch=blk*.14,ang=C.ang*Math.PI/180,co=Math.cos(ang),si=Math.sin(ang);
+    // fade toward the edge of the district
+    const gid='cityfade',rg=el('radialGradient',{id:gid,cx:'50%',cy:'50%',r:'50%'},defs);
+    el('stop',{offset:'0','stop-color':'#fff','stop-opacity':1},rg);el('stop',{offset:'.7','stop-color':'#fff','stop-opacity':.85},rg);el('stop',{offset:'1','stop-color':'#fff','stop-opacity':.25},rg);
+    const mk=el('mask',{id:'cityMask',maskUnits:'userSpaceOnUse',x:gx-C.rx*1.3,y:gy-C.ry*1.4,width:2.6*C.rx,height:2.8*C.ry},defs);
+    const EIX=[[-0.5, 0.3041], [-0.3901, 0.413], [-0.1313, 0.4149], [-0.1987, 0.3415], [-0.1855, 0.2135], [-0.1737, 0.2038], [-0.1028, 0.2103], [-0.0518, 0.1468], [-0.0148, 0.1451], [0.0644, 0.0853], [0.1115, 0.1295], [0.1382, 0.1029], [0.1474, 0.1025], [0.2415, 0.1974], [0.2724, 0.171], [0.3304, 0.2216], [0.3456, 0.2133], [0.349, 0.2254], [0.318, 0.2472], [0.3314, 0.2531], [0.3868, 0.1747], [0.3835, 0.1604], [0.3722, 0.1657], [0.3578, 0.1521], [0.3645, 0.1288], [0.398, 0.1041], [0.4177, 0.1172], [0.425, 0.11], [0.4155, 0.0919], [0.4628, 0.0238], [0.4797, 0.0172], [0.5, 0.0314], [0.4706, 0.0002], [0.4909, -0.023], [0.437, -0.0757], [0.4792, -0.1255], [0.3895, -0.2166], [0.2396, -0.1702], [0.2145, -0.2032], [0.2922, -0.2814], [0.2059, -0.3684], [0.1728, -0.3363], [0.0938, -0.4149], [-0.1188, -0.2021], [-0.0731, -0.1519], [-0.1328, -0.0898], [-0.1541, -0.1013], [-0.2563, 0.0004], [-0.4611, 0.0696], [-0.4705, 0.0788], [-0.4935, 0.1903], [-0.5, 0.3041]];
+    const shp=EIX.map(([a,b])=>[gx-C.rx*.05+a*C.rx*2.5,gy+b*C.ry*2.75]);
+    el('path',{d:pd(shp)+'Z',fill:`url(#${gid})`},mk);
+    // only on land: everything except the sea
+    const lc=el('clipPath',{id:'landClip'},defs);el('path',{d:`M-5000 -5000H6000V6000H-5000Z`+pd(seaPoly)+'Z','clip-rule':'evenodd'},lc);
+    // the Diagonal runs across the grid at about 25 degrees to the blocks
+    const dA=(C.ang-25)*Math.PI/180,dn=[-Math.sin(dA),Math.cos(dA)];
+    let d='';const N=Math.ceil(Math.max(C.rx,C.ry)*1.6/step);
+    for(let i=-N;i<=N;i++)for(let j=-N;j<=N;j++){
+      const u=i*step,v=j*step,cx=gx+u*co-v*si,cy=gy+u*si+v*co;
+      if(((cx-gx)/C.rx)**2+((cy-gy)/C.ry)**2>1.5)continue;
+      if(Math.abs((cx-gx-C.rx*.12)*dn[0]+(cy-gy+C.ry*.18)*dn[1])<step*.62)continue;
+      const h=blk/2,q=[[-h+ch,-h],[h-ch,-h],[h,-h+ch],[h,h-ch],[h-ch,h],[-h+ch,h],[-h,h-ch],[-h,-h+ch]].map(([x,y])=>[gx+(u+x)*co-(v+y)*si,gy+(u+x)*si+(v+y)*co]);
+      d+=pd(q)+'Z';}
+    const gg=el('g',{'clip-path':'url(#landClip)'},art_);art_.insertBefore(gg,ink);
+    el('path',{d,fill:'none',stroke:INK,'stroke-width':1.1*ui,opacity:.36,mask:'url(#cityMask)'},gg);
+    const nm=text('Barcelona',C.name[0],C.name[1],32*ui,'script',words,{'text-anchor':'middle',opacity:.9});
+    if(C.nameRot)nm.setAttribute('transform',`rotate(${C.nameRot} ${C.name[0]} ${C.name[1]})`);
+  })();
+  // 5. the map's title
+  // the title cartouche and the compass rose, inked from old engravings
+  (()=>{const [x,y,w]=S.cart;el('image',{href:'/map/cartouche.png',x:f(x),y:f(y),width:f(w),height:f(w*CART_AR)},svg);
+    const [cx2,cy2,cw]=S.comp;el('image',{href:'/map/compass.png',x:f(cx2-cw/2),y:f(cy2-cw/2),width:f(cw),height:f(cw),opacity:.92},pics);})();
+  // the Sagrada Família and the three venues, inked from old drawings and photographs
+  const [sx,sy,shh]=C.v.sagrada;
+  halo(sx,sy-shh/2,shh*607/555,shh);
+  el('image',{href:'/map/sagrada-oval.png',x:f(sx-shh*607/555/2),y:f(sy-shh),width:f(shh*607/555),height:f(shh)},pics);
+  text('Sagrada Família',sx,sy+22*ui,15*ui,'serif it',words,{'text-anchor':'middle'});
+  const FILES={welcome:['cotton',440/721],bonay:['bonay',480/483],church:['church',460/582]},V={};
+  for(const id in FILES){const [x,y,h]=C.v[id];inkImg(FILES[id][0],FILES[id][1],x,y,h,id);V[id]={at:[x,y],h}}
   const wd=V.welcome.at,bd=V.bonay.at,cd=V.church.at;
-  walk([wd[0]+14*B,wd[1]+3*ui],[bd[0]-12*B,bd[1]+3*ui],[0,30],'6 min walk',[0,20]);
-  walk([wd[0]-24*B,wd[1]-20*B],[cd[0]-30*B,cd[1]-6*B],[-30,6],'5 min',[0,0]);
-  walk([cd[0]+22*B,cd[1]-24*B],[bd[0]-20*B,bd[1]-48*B],[10,-26],'5 min',[0,0]);
 
   /* ---------- seals ---------- */
   const R0=16*ui*1.3,seals=el('g',{},svg);
   const PINS=[
     {id:'airport',g:'air',glyph:'plane',at:[S.airport[0],S.airport[1]-40*art],label:'The Airport',sub:''},
-    {id:'welcome',g:'event',glyph:'glass',at:[wd[0],wd[1]-(V.welcome.h*B)-R0-6],label:'Welcome Party',sub:'Sept 1'},
-    {id:'bonay',g:'hotel',glyph:'hotel',at:[bd[0],bd[1]-(V.bonay.h*B)-R0-6],label:'Casa Bonay',sub:''},
-    {id:'church',g:'event',glyph:'church',at:[cd[0]+13*B,cd[1]-(V.church.h*B)-R0-6],label:'The Wedding',sub:'Sept 3 · 1:30 pm'},
-    {id:'wedding',g:'event',glyph:'rings',at:[cx-12*art,cy-(62*1.25*art)-R0-4],label:'Reception',sub:'Sept 3'}
+    {id:'welcome',g:'event',glyph:'glass',at:[wd[0],wd[1]-V.welcome.h-R0+2],label:'Welcome Party',sub:'Sept 1'},
+    {id:'bonay',g:'hotel',glyph:'hotel',at:[bd[0],bd[1]-V.bonay.h-R0+2],label:'Casa Bonay',sub:''},
+    {id:'church',g:'event',glyph:'church',at:[cd[0],cd[1]-V.church.h-R0+2],label:'The Wedding',sub:'Sept 3 · 1:30 pm'},
+    {id:'wedding',g:'event',glyph:'rings',at:[cx,cy-convH-R0+2],label:'Reception',sub:'Sept 3'}
   ];
   PINS.forEach(o=>{
     const ev=o.g==='event',g=el('g',{class:'pin','data-id':o.id,tabindex:0,role:'button','aria-label':o.label,transform:`translate(${f(o.at[0])} ${f(o.at[1])})`},seals);
@@ -210,9 +234,13 @@ function draw(){
       el('g',{stroke:PAPER,'stroke-width':1.5,'stroke-linecap':'round','stroke-linejoin':'round'},s).innerHTML=PINGLYPH[o.glyph]}
     else{el('circle',{r:14,fill:PAPER,stroke:INK,'stroke-width':1.7},s);el('circle',{r:10.7,fill:'none',stroke:INK,'stroke-width':.7,opacity:.55},s);
       el('g',{stroke:INK,'stroke-width':1.4,'stroke-linecap':'round','stroke-linejoin':'round',transform:'scale(.8)'},s).innerHTML=PINGLYPH[o.glyph]}
-    const sd=S.sides[o.id],tx=sd*(R0+10),an=sd<0?'end':'start';
-    text(o.label,tx,(o.sub?-2:8)*ui,28*ui,'script',g,{'text-anchor':an});
-    if(o.sub)text(o.sub,tx,17*ui,14*ui,'serif sub',g,{'text-anchor':an,'letter-spacing':f(.6*ui)});
+    const sd=S.sides[o.id],tg=el('g',{class:'ptag'},g),box=el('rect',{rx:f(6*ui),ry:f(6*ui)},tg);
+    const t1=text(o.label,0,0,24*ui,'tagtx',tg,{'text-anchor':'middle'}),t2=o.sub?text(o.sub,0,0,12.5*ui,'tagsub',tg,{'text-anchor':'middle','letter-spacing':f(.8*ui)}):null;
+    const w1=t1.getComputedTextLength(),w2=t2?t2.getComputedTextLength():0,padX=12*ui,w=Math.max(w1,w2)+2*padX,h=(t2?54:38)*ui;
+    const x0=sd<0?-(R0+8*ui)-w:R0+8*ui,y0=-h/2;
+    box.setAttribute('x',f(x0));box.setAttribute('y',f(y0));box.setAttribute('width',f(w));box.setAttribute('height',f(h));
+    t1.setAttribute('x',f(x0+w/2));t1.setAttribute('y',f(y0+(t2?27:26)*ui));
+    if(t2){t2.setAttribute('x',f(x0+w/2));t2.setAttribute('y',f(y0+45*ui))}
     const open=()=>show(o.id);g.addEventListener('click',open);
     g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open()}});
   });
@@ -231,6 +259,7 @@ function show(id){
   if(cur==='tall')card.scrollIntoView({behavior:'smooth',block:'nearest'});
 }
 draw();addEventListener('resize',draw);
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{cur=null;draw()});
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{});
 const deep=()=>{const h=location.hash.slice(1);if(INFO[h])show(h)};deep();addEventListener('hashchange',deep);
 window.__map={show,draw};

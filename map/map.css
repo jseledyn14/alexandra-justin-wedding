@@ -35,3 +35,12 @@
   .mcard{position:relative;left:auto;bottom:auto;width:auto;margin:6px 16px 0}
 }
 @media(prefers-reduced-motion:reduce){#chart .ring{animation:none}.mcard.on{animation:none}}
+
+#chart .ptag rect{fill:#F4ECDD;stroke:rgba(74,36,20,.22);stroke-width:1px;filter:drop-shadow(0 3px 4px rgba(10,20,18,.35))}
+#chart .tagtx{fill:#4A2414;font-family:'Lily of Sorrows Smudgy','Lily of Sorrows',cursive;word-spacing:.15em}
+#chart .tagsub{fill:#4A2414;font-family:'Cinzel','EB Garamond',serif;text-transform:uppercase;opacity:.8}
+#chart .pin.sel .ptag rect,#chart .pin:hover .ptag rect{fill:#5F1D08}
+#chart .pin.sel .tagtx,#chart .pin.sel .tagsub,#chart .pin:hover .tagtx,#chart .pin:hover .tagsub{fill:#F8EBD6}
+
+#chart .cart1{fill:#4A2414;font-family:'Bodoni MT','Bodoni Moda',serif;font-style:italic;letter-spacing:.06em}
+#chart .cart2{fill:#4A2414;font-family:'Bodoni MT','Bodoni Moda',serif;font-style:italic;letter-spacing:.08em}
