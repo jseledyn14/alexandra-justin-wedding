@@ -310,3 +310,29 @@ body.chapter::after{content:'';position:fixed;inset:0;z-index:-2;background:radi
   .toc-page .toc{max-width:100%}
   .toc-page .heart{opacity:.55}
 }
+
+/* ---- the tabs: paper scrolls floating to the right of the book ---- */
+.deck .app-main{padding-right:clamp(190px,17vw,250px)}
+.thumbs{position:fixed;z-index:30;right:clamp(4px,1vw,18px);top:50%;bottom:auto;left:auto;transform:translateY(-50%);width:clamp(150px,min(15vw,25vh),214px);height:auto}
+.thumbs ul{position:static;display:flex;flex-direction:column;gap:0;overflow:visible;padding:0}
+.thumbs li{margin-top:-6%}
+.thumbs li:first-child{margin-top:0}
+.thumbs a{display:flex;align-items:center;justify-content:center;width:100%;aspect-ratio:604/218;padding:6% 5% 0 21%;margin:0;border:0;border-radius:0;
+  background:url('/img/deck/scroll.png') center/100% 100% no-repeat;box-shadow:none;
+  font-family:var(--hand);font-size:clamp(20px,min(1.9vw,3.1vh),29px);letter-spacing:0;text-transform:none;word-spacing:.15em;white-space:nowrap;color:var(--ink);
+  filter:drop-shadow(0 6px 6px rgba(20,30,28,.35));transition:transform .3s ease,filter .3s ease}
+.thumbs li:nth-child(odd) a{transform:rotate(-2deg)}
+.thumbs li:nth-child(even) a{transform:rotate(1.6deg) translateX(8px)}
+.thumbs a:hover{transform:translateX(-10px) rotate(-1deg);filter:drop-shadow(0 10px 10px rgba(20,30,28,.4))}
+.thumbs a.active{box-shadow:none;color:var(--oxblood);transform:translateX(-18px) scale(1.07) rotate(-1deg);filter:drop-shadow(0 12px 12px rgba(20,30,28,.5)) sepia(.25) saturate(1.3);background:url('/img/deck/scroll.png') center/100% 100% no-repeat}
+@media (max-width:1100px){
+  .deck .app-main{padding:10px 10px 24px}
+  .thumbs{position:relative;right:auto;top:auto;transform:none;width:auto;margin:0 -10px 12px}
+  .thumbs ul{flex-direction:row;overflow-x:auto;scrollbar-width:none;padding:8px 14px 10px;gap:0}
+  .thumbs ul::-webkit-scrollbar{display:none}
+  .thumbs li{margin:0 -8px 0 0;flex:0 0 auto}
+  .thumbs a{width:160px;font-size:21px;box-shadow:none;border-radius:0;background:url('/img/deck/scroll.png') center/100% 100% no-repeat}
+  .thumbs li:nth-child(odd) a,.thumbs li:nth-child(even) a{transform:none}
+  .thumbs a:hover{transform:translateY(-2px)}
+  .thumbs a.active{box-shadow:none;transform:scale(1.06);background:url('/img/deck/scroll.png') center/100% 100% no-repeat}
+}

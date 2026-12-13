@@ -20,7 +20,7 @@ const ROMAN = ['I','II','III','IV','V','VI','VII','VIII','IX','X'];
   const nav = document.getElementById('sidebar');
   const cur = document.body.dataset.page;
   const small = matchMedia('(max-width:1100px)').matches;
-  const host = (small && document.querySelector('.spread')) || document.querySelector('[data-tabs]');
+  const host = small ? document.querySelector('.app-main') : document.body;
   // thumb-index tabs cut into the fore-edge of the book
   if (nav && host) {
     nav.className = 'thumbs';
