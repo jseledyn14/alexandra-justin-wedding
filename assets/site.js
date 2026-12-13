@@ -1,5 +1,4 @@
-// Single source of truth for the chapter list. The sidebar (and the table of contents on the
-// cover) are built from this, so adding / renaming / reordering a page is a one-line change here.
+// Single source of truth for the page list. The header tabs are built from this, so adding / renaming / reordering a page is a one-line change here.
 const PAGES = [
   {
     "id": "events",
@@ -40,6 +39,7 @@ const PAGES = [
     "id": "qa",
     "num": "VI",
     "title": "Questions & Answers",
+    "tab": "Q & A",
     "kicker": "good to know",
     "icon": "<path d=\"M12 17.5v.01\"/><path d=\"M9 9.3a3 3 0 1 1 4.2 2.7c-1 .5-1.2 1-1.2 2\"/><circle cx=\"12\" cy=\"12\" r=\"8.5\"/>"
   },
@@ -62,18 +62,20 @@ const PAGES = [
 const iconSvg = (inner) =>
   `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">${inner}</svg>`;
 
-(function renderSidebar() {
-  const side = document.getElementById('sidebar');
-  if (!side) return;
+(function renderHeader() {
+  const nav = document.getElementById('sidebar');   // the header element on every page
+  if (!nav) return;
+  nav.className = 'topnav';
+  nav.setAttribute('aria-label', 'Site');
   const cur = document.body.dataset.page;
-  side.innerHTML = `
-    <a class="sidebar-contents-link" href="/#contents">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M4 4.5C4 4.5 7 3 12 3s8 1.5 8 1.5v16S17 19 12 19s-8 1.5-8 1.5v-16Z"/><path d="M12 3v16"/></svg>
-      Contents
-    </a>
-    <ul class="sidebar-list">
-      ${PAGES.map(p => `<li><a href="/${p.id}/" class="${p.id === cur ? 'active' : ''}"${p.id === cur ? ' aria-current="page"' : ''}>${iconSvg(p.icon)}<span>${p.title}</span></a></li>`).join('')}
+  const tabs = [{ id: '', title: 'Home', tab: 'Home' }].concat(PAGES);
+  nav.innerHTML = `
+    <a class="brand" href="/">Alexandra &amp; Justin</a>
+    <div class="place">Barcelona · September 2027</div>
+    <ul class="tabs">
+      ${tabs.map(p => { const on = (p.id || 'home') === cur;
+        return `<li><a href="/${p.id ? p.id + '/' : ''}" class="${on ? 'active' : ''}"${on ? ' aria-current="page"' : ''}>${p.tab || p.title}</a></li>`; }).join('')}
     </ul>`;
-  const a = side.querySelector('a.active');
-  if (a && innerWidth <= 860) side.scrollLeft = a.offsetLeft - side.clientWidth / 2 + a.clientWidth / 2;
+  const a = nav.querySelector('.tabs a.active'), ul = nav.querySelector('.tabs');
+  if (a && ul.scrollWidth > ul.clientWidth) ul.scrollLeft = a.offsetLeft - ul.clientWidth / 2 + a.clientWidth / 2;
 })();

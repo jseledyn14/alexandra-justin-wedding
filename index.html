@@ -2,303 +2,74 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Alexandra &amp; Justin</title>
-
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Alexandra &amp; Justin · September 2027</title>
+<link rel="stylesheet" href="/assets/site.css">
 <style>
-  @font-face {
-    font-family: 'Konstytucyja';
-    src: url('fonts/Konstytucyja.otf') format('opentype');
-    font-display: swap;
+  .home{max-width:980px;padding-top:56px}
+  .dates{display:grid;grid-template-columns:1fr 1px 1fr;gap:0 40px;align-items:start;margin:0 auto 46px;max-width:860px}
+  .dates .rule-v{background:var(--primary);opacity:.3;height:100%}
+  .date .d{font-family:'Freebooter Script',cursive;font-size:clamp(44px,5.4vw,62px);line-height:1;word-spacing:.2em}
+  .date .w{font-size:14px;letter-spacing:.22em;text-transform:uppercase;opacity:.6;margin:10px 0 14px}
+  .date .e{font-family:'Rothenburg Decorative',serif;font-size:clamp(24px,2.6vw,30px);text-transform:lowercase;line-height:1.15}
+  .date .v{font-size:18px;line-height:1.5;opacity:.85;margin-top:4px}
+  .date .then{margin:10px 0 8px;padding-top:26px;font-size:22px}
+  .date .then::before{height:20px}
+  .frame{position:relative;margin:0 auto;max-width:860px;padding:14px;background:#FBF7EF;border:1px solid rgba(95,29,8,.55);box-shadow:0 22px 44px -26px rgba(28,17,8,.6)}
+  .frame::before{content:'';position:absolute;inset:6px;border:1px solid rgba(95,29,8,.3);pointer-events:none}
+  .frame img{display:block;width:100%;height:auto;filter:sepia(.18) contrast(1.03)}
+  .frame i{position:absolute;width:16px;height:16px;border:1px solid rgba(95,29,8,.55);background:#FBF7EF;transform:rotate(45deg)}
+  .frame i:nth-of-type(1){left:-9px;top:-9px}.frame i:nth-of-type(2){right:-9px;top:-9px}.frame i:nth-of-type(3){left:-9px;bottom:-9px}.frame i:nth-of-type(4){right:-9px;bottom:-9px}
+  .actions{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:40px}
+  .btn.solid{background:var(--primary);color:var(--cream)}
+  .btn.solid:hover{background:transparent;color:var(--primary)}
+  @media (max-width:700px){
+    .home{padding-top:36px}
+    .dates{grid-template-columns:1fr;gap:34px}
+    .dates .rule-v{width:46px;height:1px;margin:0 auto}
+    .frame{padding:8px}.frame::before{inset:3px}
   }
-  @font-face {
-    font-family: 'Rothenburg Decorative';
-    src: url('fonts/RothenburgDecorative.ttf') format('truetype');
-    font-display: swap;
-  }
-  @font-face {
-    font-family: 'Freebooter Script';
-    src: url('fonts/FreebooterScript.ttf') format('truetype');
-    font-display: swap;
-  }
-  @font-face {
-    font-family: 'Rapscallion';
-    src: url('fonts/Rapscallion.ttf') format('truetype');
-    font-display: swap;
-  }
-
-  :root {
-    --primary: #5F1D08;
-    --cream: #F3ECE1;
-    --ink: #1C1108;
-    --sidebar-w: 230px;
-  }
-
-  * { margin: 0; padding: 0; box-sizing: border-box; }
-  html { scroll-behavior: smooth; }
-
-  body {
-    background: var(--ink);
-    color: var(--cream);
-    overflow-x: hidden;
-  }
-
-  button, input { font: inherit; }
-
-  /* ============ SHARED TEXTURES ============ */
-  .bg {
-    position: absolute; inset: 0;
-    background-image: url('hero.jpg');
-    background-size: cover;
-    background-position: center bottom;
-    filter: grayscale(20%) contrast(1.05) brightness(0.92);
-  }
-  .scrim-dark {
-    position: absolute; inset: 0;
-    background: linear-gradient(180deg, rgba(15,8,3,0.25) 0%, rgba(15,8,3,0.1) 35%, rgba(15,8,3,0.55) 75%, rgba(15,8,3,0.85) 100%);
-  }
-  .bg-light {
-    position: absolute; inset: 0;
-    background-image: url('paper.jpg');
-    background-size: cover;
-    background-position: center;
-  }
-  .scrim-light {
-    position: absolute; inset: 0;
-    background: rgba(243, 238, 230, 0.78);
-  }
-
-  /* ============ SCREEN 1+2: BOOK STAGE ============ */
-  /* Password gate now lives in the Cloudflare Worker in front of this site —
-     this file starts straight at the cover once the Worker's auth cookie is set. */
-  #screen-book {
-    position: fixed; inset: 0; z-index: 40;
-    display: block;
-  }
-
-  .book-stage {
-    position: absolute; inset: 0;
-    perspective: 2400px;
-  }
-
-  /* Cover (front layer) */
-  .book-cover {
-    position: absolute; inset: 0;
-    transform-origin: left center;
-    transform-style: preserve-3d;
-    backface-visibility: hidden;
-    transition: transform 1.5s cubic-bezier(0.65, 0, 0.35, 1);
-    cursor: pointer;
-    z-index: 3;
-  }
-  .book-cover.opened {
-    transform: rotateY(-150deg);
-    pointer-events: none;
-  }
-  .cover-shade {
-    position: absolute; inset: 0;
-    background: linear-gradient(90deg, rgba(0,0,0,0.35) 0%, transparent 18%);
-    opacity: 0;
-    transition: opacity 1.5s ease;
-    pointer-events: none;
-  }
-  .book-cover.opened .cover-shade { opacity: 1; }
-
-  .cover-content {
-    position: absolute; inset: 0;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    text-align: center;
-    z-index: 2;
-    padding: 0 24px;
-  }
-  .cover-content .eyebrow-line {
-    font-family: 'Konstytucyja', serif;
-    font-size: clamp(20px, 2.6vw, 30px);
-    letter-spacing: 0.03em;
-    color: var(--cream);
-    margin-bottom: 30px;
-    text-shadow: 0 1px 1px rgba(0,0,0,0.45), 0 -1px 0 rgba(255,255,255,0.12);
-  }
-  .cover-content .big-date {
-    font-family: 'Rothenburg Decorative', serif;
-    font-size: clamp(32px, 5.6vw, 92px);
-    line-height: 1;
-    color: var(--cream);
-    text-shadow: 0 2px 20px rgba(0,0,0,0.4), 0 1px 1px rgba(0,0,0,0.5), 0 -1px 0 rgba(255,255,255,0.15);
-    white-space: nowrap;
-    margin-bottom: 46px;
-  }
-  .cover-tap {
-    font-family: 'Konstytucyja', serif;
-    font-size: 12px;
-    letter-spacing: 0.28em;
-    color: rgba(243,236,225,0.6);
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    animation: pulseTap 2.4s ease-in-out infinite;
-  }
-  .cover-tap .leaf { display: inline-block; width: 10px; height: 10px; border: 1px solid rgba(243,236,225,0.6); transform: rotate(45deg); }
-  @keyframes pulseTap {
-    0%, 100% { opacity: 0.45; }
-    50% { opacity: 0.95; }
-  }
-
-  /* Table of contents (back layer, revealed as cover rotates away) */
-  .book-toc {
-    position: absolute; inset: 0;
-    z-index: 1;
-    overflow-y: auto;
-  }
-  .toc-inner {
-    position: relative; z-index: 2;
-    max-width: 960px;
-    margin: 0 auto;
-    padding: 90px 28px 80px;
-    text-align: center;
-  }
-  .toc-kicker {
-    font-family: 'Freebooter Script', cursive;
-    font-size: clamp(24px, 3.2vw, 34px);
-    color: var(--primary);
-    margin-bottom: 4px;
-  }
-  .toc-title {
-    font-family: 'Rothenburg Decorative', serif;
-    font-size: clamp(38px, 5.6vw, 64px);
-    color: var(--primary);
-    text-transform: lowercase;
-    margin-bottom: 54px;
-  }
-
-  .toc-grid {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 34px 22px;
-  }
-  @media (max-width: 900px) {
-    .toc-grid { grid-template-columns: repeat(2, 1fr); }
-  }
-  @media (max-width: 480px) {
-    .toc-grid { grid-template-columns: 1fr; max-width: 320px; margin: 0 auto; }
-  }
-
-  .toc-item {
-    background: none;
-    border: none;
-    cursor: pointer;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 14px;
-    padding: 6px;
-  }
-  .toc-medallion {
-    width: 84px;
-    height: 84px;
-    border-radius: 50%;
-    border: 1px solid rgba(95,29,8,0.45);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    transition: transform 0.35s ease, border-color 0.35s ease, background 0.35s ease;
-  }
-  .toc-medallion svg { width: 36px; height: 36px; }
-  .toc-item:hover .toc-medallion {
-    transform: translateY(-4px);
-    border-color: var(--primary);
-    background: rgba(95,29,8,0.06);
-  }
-  .toc-num {
-    font-family: 'Freebooter Script', cursive;
-    font-size: 18px;
-    color: var(--primary);
-    opacity: 0.75;
-  }
-  .toc-label {
-    font-family: 'Konstytucyja', serif;
-    font-size: 14px;
-    letter-spacing: 0.02em;
-    color: var(--primary);
-    line-height: 1.3;
-  }
-
-  a.toc-item { text-decoration: none; }
-
-  @media (prefers-reduced-motion: reduce) {
-    .book-cover { transition: none !important; }
-    .cover-tap { animation: none !important; }
-  }
-
-  :focus-visible { outline: 2px solid var(--cream); outline-offset: 3px; }
 </style>
 </head>
-<body>
-
-  <!-- ============ SCREENS 1 & 2: COVER + TOC ============ -->
-  <!-- Password gate is handled upstream by the Cloudflare Worker; this page
-       loads straight into the cover once the Worker's auth cookie is present. -->
-  <section id="screen-book">
-    <div class="book-stage">
-
-      <div class="book-cover" id="bookCover">
-        <div class="bg"></div>
-        <div class="scrim-dark"></div>
-        <div class="cover-shade"></div>
-        <div class="cover-content">
-          <div class="eyebrow-line">the marriage of Alexandra and Justin</div>
-          <div class="big-date">September 3<sup style="font-size:0.4em;">rd</sup> 2027</div>
-          <div class="cover-tap"><span class="leaf"></span> tap to open <span class="leaf"></span></div>
+<body class="chapter" data-page="home">
+<nav class="sidebar" id="sidebar" aria-label="Site"></nav>
+<div class="app-main">
+  <main class="chapter-panel">
+    <div class="bg-light"></div>
+    <div class="scrim-light"></div>
+    <div class="chapter-inner home">
+      <div class="dates">
+        <div class="date">
+          <div class="d">September 1</div>
+          <div class="w">Wednesday</div>
+          <div class="e">welcome party</div>
+          <div class="v">Cotton House, Barcelona</div>
+        </div>
+        <div class="rule-v" aria-hidden="true"></div>
+        <div class="date">
+          <div class="d">September 3</div>
+          <div class="w">Friday</div>
+          <div class="e">the wedding mass</div>
+          <div class="v">1:30 pm, Basílica de la Puríssima Concepció</div>
+          <div class="then">then</div>
+          <div class="e">the celebration</div>
+          <div class="v">El Convent de Blanes</div>
         </div>
       </div>
 
-      <div class="book-toc">
-        <div class="bg-light"></div>
-        <div class="scrim-light"></div>
-        <div class="toc-inner">
-          <div class="toc-kicker">catalonia, spain</div>
-          <div class="toc-title">table of contents</div>
+      <figure class="frame">
+        <img src="/hero-web.jpg" width="800" height="572" alt="Black and white aerial photograph of Blanes, its bay and the headland of El Convent">
+        <i></i><i></i><i></i><i></i>
+      </figure>
 
-          <div class="toc-grid" id="tocGrid"><!-- injected by JS --></div>
-        </div>
+      <div class="actions">
+        <a class="btn solid" href="/rsvp/">RSVP</a>
+        <a class="btn" href="/events/">The plan</a>
+        <a class="btn" href="/travel/">Travel</a>
       </div>
-
     </div>
-  </section>
-
+  </main>
+</div>
 <script src="/assets/site.js"></script>
-<script>
-  // Table of contents is built from PAGES (assets/site.js); each tile is a real link to its own page.
-  const tocGrid = document.getElementById('tocGrid');
-  PAGES.forEach(p => {
-    const a = document.createElement('a');
-    a.className = 'toc-item';
-    a.href = `/${p.id}/`;
-    a.innerHTML = `
-      <div class="toc-medallion" style="color:var(--primary)">${iconSvg(p.icon)}</div>
-      <div class="toc-num">${p.num}</div>
-      <div class="toc-label">${p.title}</div>`;
-    tocGrid.appendChild(a);
-  });
-
-  // Cover opens once. Arriving from a page's "Contents" link (/#contents) skips the cover.
-  const bookCover = document.getElementById('bookCover');
-  let opened = false;
-  function openCover() {
-    if (opened) return;
-    opened = true;
-    bookCover.classList.add('opened');
-  }
-  bookCover.addEventListener('click', openCover);
-  if (location.hash === '#contents') {
-    bookCover.style.transition = 'none';
-    openCover();
-    requestAnimationFrame(() => requestAnimationFrame(() => { bookCover.style.transition = ''; }));
-  }
-</script>
-
 </body>
 </html>
