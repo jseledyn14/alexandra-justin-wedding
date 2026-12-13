@@ -57,6 +57,7 @@ const glyphPin={
   glass:`<path d="M-5 -7H5Q5 1 0 2Q-5 1 -5 -7ZM0 2V8M-4 8H4" fill="none"/>`,
   rings:`<circle cx="-4.5" cy="0" r="6.5" fill="none"/><circle cx="4.5" cy="0" r="6.5" fill="none"/>`,
   hotel:`<path d="M-7 7V-1L0 -8L7 -1V7ZM-2.5 7V1H2.5V7" fill="none"/>`,
+  church:`<path d="M-7 8V-1L0 -6L7 -1V8ZM-2.5 8V2H2.5V8M0 -6V-12M-2.4 -9.5H2.4" fill="none"/>`,
   plane:`<path d="M0 -9L2 -2L9 2V4L2 2L1 7L4 9V10L0 9L-4 10V9L-1 7L-2 2L-9 4V2L-2 -2Z" fill="none"/>`
 };
 function sealPath(R){let d='',n=16;for(let i=0;i<=n*4;i++){const a=i/(n*4)*Math.PI*2,r=R+1.9*Math.cos(a*n)+.5*Math.sin(a*5+1);d+=(i?'L':'M')+(r*Math.cos(a)).toFixed(2)+' '+(r*Math.sin(a)).toFixed(2)}return d+'Z'}
@@ -67,16 +68,17 @@ const INFO={
   welcome:{k:'September 1, 2027',n:'Welcome Party',p:'Cotton House Hotel, Gran Via de les Corts Catalanes 670, Barcelona. Time and details to come.',q:'Cotton House Hotel, Gran Via de les Corts Catalanes 670, Barcelona'},
   wedding:{k:'September 3, 2027',n:'The Wedding',p:'El Convent de Blanes sits on the Punta de Santa Anna, where the Costa Brava begins, about 70 km up the coast from Barcelona. Time and details to come.',q:'El Convent de Blanes, Passeig de Carles Faust 4, Blanes'},
   bonay:{k:'Our wedding-week hotel',n:'Casa Bonay',p:'A boutique hotel on the Gran Via in central Barcelona. Wedding-week transportation departs from and returns to this property.',q:'Casa Bonay, Gran Via de les Corts Catalanes 700, Barcelona'},
+  church:{k:'Our church',n:'Basílica de la Puríssima Concepció',p:'Carrer d\'Aragó 299, Barcelona. Time and details to come.',q:'Basílica de la Puríssima Concepció, Carrer d\'Aragó 299, Barcelona'},
   airport:{k:'Getting here',n:'Barcelona Airport (BCN)',p:'Josep Tarradellas Barcelona-El Prat, about 13 km south-west of the city centre. Plan to land by the morning of Wednesday, September 1, in time for the welcome party.',q:'Josep Tarradellas Barcelona-El Prat Airport'}
 };
-const REGIONS=[{"k":"d","n":"Ciutat Vella","x":1628.1,"y":-41380.6,"a":339},{"k":"d","n":"Eixample","x":1612.8,"y":-41385.7,"a":602},{"k":"d","n":"Sants-Montjuïc","x":1612.1,"y":-41359.5,"a":1845},{"k":"d","n":"Les Corts","x":1583.4,"y":-41384.3,"a":485},{"k":"d","n":"Sarrià-Sant Gervasi","x":1592.2,"y":-41405.6,"a":1607},{"k":"d","n":"Gràcia","x":1617.0,"y":-41405.5,"a":341},{"k":"d","n":"Horta-Guinardó","x":1607.5,"y":-41434.0,"a":962},{"k":"d","n":"Nou Barris","x":1628.6,"y":-41445.2,"a":651},{"k":"d","n":"Sant Andreu","x":1645.4,"y":-41438.4,"a":532},{"k":"d","n":"Sant Martí","x":1648.5,"y":-41405.5,"a":842},{"k":"b","n":"Raval","x":1623.9,"y":-41380.3,"a":89},{"k":"b","n":"Barri Gòtic","x":1631.6,"y":-41380.2,"a":66},{"k":"b","n":"Barceloneta","x":1640.2,"y":-41380.9,"a":95},{"k":"b","n":"Dreta Eixample","x":1623.6,"y":-41394.4,"a":171},{"k":"b","n":"Antiga Esquerra","x":1615.3,"y":-41388.6,"a":99},{"k":"b","n":"Nova Esquerra","x":1609.9,"y":-41382.1,"a":108},{"k":"b","n":"Sant Antoni","x":1617.0,"y":-41378.3,"a":65},{"k":"b","n":"Poble-sec","x":1617.3,"y":-41366.7,"a":370},{"k":"b","n":"Marina Prat Vermell","x":1594.4,"y":-41332.9,"a":1148},{"k":"b","n":"Marina de Port","x":1602.6,"y":-41360.1,"a":102},{"k":"b","n":"Font de la Guatlla","x":1608.1,"y":-41371.1,"a":24},{"k":"b","n":"Sant Pere","x":1634.2,"y":-41386.6,"a":90},{"k":"b","n":"Fort Pienc","x":1634.1,"y":-41398.4,"a":75},{"k":"b","n":"Sagrada Família","x":1630.8,"y":-41405.0,"a":84},{"k":"b","n":"Tres Torres","x":1594.4,"y":-41400.4,"a":64},{"k":"b","n":"Bonanova","x":1595.4,"y":-41410.0,"a":180},{"k":"b","n":"Putxet i el Farró","x":1605.1,"y":-41407.2,"a":68},{"k":"b","n":"Galvany","x":1604.2,"y":-41397.7,"a":135},{"k":"b","n":"Vallcarca i els Penitents","x":1602.8,"y":-41417.0,"a":101},{"k":"b","n":"Coll","x":1608.9,"y":-41418.4,"a":29},{"k":"b","n":"Salut","x":1613.2,"y":-41412.2,"a":52},{"k":"b","n":"Vila de Gràcia","x":1614.8,"y":-41404.0,"a":107},{"k":"b","n":"Camp d'en Grassot","x":1622.9,"y":-41404.4,"a":53},{"k":"b","n":"Baix Guinardó","x":1623.7,"y":-41411.8,"a":45},{"k":"b","n":"Guinardó","x":1628.5,"y":-41418.1,"a":106},{"k":"b","n":"Can Baró","x":1620.2,"y":-41416.5,"a":31},{"k":"b","n":"Carmel","x":1613.7,"y":-41421.9,"a":76},{"k":"b","n":"Teixonera","x":1605.9,"y":-41422.5,"a":27},{"k":"b","n":"Sant Genís dels Agudells","x":1594.9,"y":-41427.2,"a":136},{"k":"b","n":"Montbau","x":1603.2,"y":-41434.9,"a":166},{"k":"b","n":"Vall d'Hebron","x":1608.6,"y":-41428.9,"a":60},{"k":"b","n":"Clota","x":1612.5,"y":-41429.3,"a":14},{"k":"b","n":"Font d'en Fargues","x":1621.1,"y":-41425.0,"a":53},{"k":"b","n":"Horta","x":1611.2,"y":-41442.1,"a":248},{"k":"b","n":"Vilapicina","x":1628.3,"y":-41428.3,"a":46},{"k":"b","n":"Porta","x":1631.3,"y":-41434.8,"a":68},{"k":"b","n":"Turó de la Peira","x":1626.2,"y":-41432.2,"a":29},{"k":"b","n":"Hostafrancs","x":1606.3,"y":-41375.1,"a":33},{"k":"b","n":"Bordeta","x":1599.1,"y":-41368.2,"a":46},{"k":"b","n":"Badal","x":1593.2,"y":-41375.0,"a":33},{"k":"b","n":"Sants","x":1599.3,"y":-41376.9,"a":88},{"k":"b","n":"Corts","x":1598.6,"y":-41386.9,"a":114},{"k":"b","n":"Maternitat","x":1584.5,"y":-41380.5,"a":155},{"k":"b","n":"Pedralbes","x":1579.7,"y":-41389.6,"a":217},{"k":"b","n":"Vallvidrera","x":1569.9,"y":-41419.3,"a":914},{"k":"b","n":"Sarrià","x":1584.4,"y":-41402.9,"a":246},{"k":"b","n":"Trinitat Vella","x":1642.8,"y":-41450.9,"a":65},{"k":"b","n":"Baró de Viver","x":1647.1,"y":-41446.8,"a":19},{"k":"b","n":"Bon Pastor","x":1649.0,"y":-41437.0,"a":151},{"k":"b","n":"Sant Andreu","x":1639.5,"y":-41432.8,"a":151},{"k":"b","n":"Sagrera","x":1640.3,"y":-41423.7,"a":80},{"k":"b","n":"Congrés","x":1633.3,"y":-41425.0,"a":33},{"k":"b","n":"Navas","x":1636.2,"y":-41419.4,"a":34},{"k":"b","n":"Camp de l'Arpa","x":1634.5,"y":-41412.2,"a":60},{"k":"b","n":"Clot","x":1640.9,"y":-41410.7,"a":56},{"k":"b","n":"Parc i Llacuna","x":1641.3,"y":-41401.9,"a":91},{"k":"b","n":"Vila Olímpica","x":1644.8,"y":-41391.5,"a":75},{"k":"b","n":"Poblenou","x":1648.7,"y":-41398.9,"a":126},{"k":"b","n":"Diagonal Mar","x":1657.7,"y":-41406.2,"a":99},{"k":"b","n":"Besòs","x":1659.1,"y":-41414.1,"a":98},{"k":"b","n":"Provençals del Poblenou","x":1651.1,"y":-41411.6,"a":88},{"k":"b","n":"Sant Martí de Provençals","x":1646.4,"y":-41417.1,"a":59},{"k":"b","n":"Verneda i la Pau","x":1648.6,"y":-41425.0,"a":91},{"k":"b","n":"Can Peguera","x":1621.8,"y":-41435.2,"a":10},{"k":"b","n":"Guineueta","x":1624.9,"y":-41438.7,"a":49},{"k":"b","n":"Verdun","x":1629.1,"y":-41442.5,"a":19},{"k":"b","n":"Prosperitat","x":1634.4,"y":-41442.8,"a":48},{"k":"b","n":"Canyelles","x":1619.2,"y":-41445.0,"a":64},{"k":"b","n":"Roquetes","x":1629.1,"y":-41447.5,"a":52},{"k":"b","n":"Trinitat Nova","x":1636.3,"y":-41449.7,"a":47},{"k":"b","n":"Torre Baró","x":1626.1,"y":-41454.5,"a":141},{"k":"b","n":"Ciutat Meridiana","x":1630.1,"y":-41461.7,"a":30},{"k":"b","n":"Vallbona","x":1635.7,"y":-41463.7,"a":50}];       // districts + neighbourhoods, from the city's open data
+const REGIONS=[];       // districts + neighbourhoods, from the city's open data
 const FAR=330;                  // above this width the chart shows the whole coast
 const ITEMS=[
   // hills first so everything sits on top of them
   ...[[2.092,41.4060],[2.103,41.4130,1.1],[2.113,41.4180],[2.1330,41.4215,1.1],[2.1465,41.4250],[2.1585,41.4190,.9]].map(([lo,la,s])=>({t:'hill',lon:lo,lat:la,sc:s||1,lod:[0,FAR]})),
   {t:'tibi',lon:2.1186,lat:41.4219,label:'Tibidabo',ls:'l',ls2:'it',lod:[0,FAR]},
   {t:'montjuic',lon:2.1625,lat:41.3640,label:'Montjuïc',ls:'l',ls2:'it',lod:[0,FAR]},
-  {t:'sagrada',lon:2.1744,lat:41.4036,label:'Sagrada Família',ls:'r',ls2:'it',sc:.9,lod:[0,FAR]},
+  {t:'sagrada',lon:2.1744,lat:41.4036,label:'Sagrada Família',ls:'r',ls2:'it',sc:1.15,lod:[0,FAR]},
   {t:'ship',lon:2.2440,lat:41.3500,sc:.95,lod:[0,FAR],wide:1},
   {t:'ship',lon:2.8530,lat:41.6680,sc:1.25,lod:[0,170],wide:1},
   {t:'serpent',lon:2.6100,lat:41.4150,lod:[FAR,9999]},
@@ -94,13 +96,13 @@ const ITEMS=[
   {t:'name',lon:2.3000,lat:41.6100,label:'Maresme',size:16,it:1,lod:[FAR,9999]},
   {t:'route',lon:2.49466,lat:41.53430,rot:-28.0,label:'about 70 km up the coast',lod:[FAR,9999]},
   // street names
-  {t:'av',a:[2.1490,41.3750],b:[2.1875,41.4035],f:.2,label:'Gran Via',lod:[0,80]},
-  {t:'av',a:[2.1128,41.3867],b:[2.1894,41.4036],f:.3,label:'Diagonal',lod:[0,80]},
-  {t:'av',a:[2.1700,41.3870],b:[2.1775,41.3758],f:.55,label:'La Rambla',lod:[0,80]},
-  {t:'av',a:[2.1490,41.3750],b:[2.1760,41.3752],f:.35,label:'Paral·lel',lod:[0,80]},
+  {t:'av',a:[2.1490,41.3750],b:[2.1875,41.4035],f:.2,label:'Gran Via',lod:[0,330]},
+  {t:'av',a:[2.1700,41.3870],b:[2.1618,41.3975],f:.55,label:'Passeig de Gràcia',lod:[0,330]},
+  {t:'av',a:[2.1700,41.3870],b:[2.1775,41.3758],f:.55,label:'La Rambla',lod:[0,330]},
   // pins
   {t:'pin',id:'welcome',g:'event',glyph:'glass',lon:2.17132,lat:41.39141,off:{bcn:[-50,34],coast:[-48,30]},noff:{bcn:[-40,30],coast:[-30,26]},nls:{coast:'r'},ls:'l',label:'Welcome Party',sub:'September 1',short:'Welcome Party'},
-  {t:'pin',id:'bonay',g:'hotel',glyph:'hotel',lon:2.1740,lat:41.3935,off:{bcn:[52,-30],coast:[50,-26]},noff:{bcn:[-6,-46],coast:[34,-22]},nls:{bcn:'l'},ls:'r',label:'Casa Bonay',short:'Casa Bonay'},
+  {t:'pin',id:'bonay',g:'hotel',glyph:'hotel',lon:2.1740,lat:41.3935,off:{bcn:[52,-30],coast:[50,-26]},noff:{bcn:[28,28],coast:[34,-22]},ls:'r',label:'Casa Bonay',short:'Casa Bonay'},
+  {t:'pin',id:'church',g:'event',glyph:'church',lon:2.1645,lat:41.3946,off:{bcn:[-48,-38],coast:[-60,-6]},noff:{bcn:[-30,-44],coast:[-40,-24]},ls:'l',label:'Our Church',short:'Our Church'},
   {t:'pin',id:'airport',g:'air',glyph:'plane',lon:2.0783,lat:41.2969,off:{},ls:'r',label:'Barcelona Airport',short:'Airport'},
   {t:'pin',id:'wedding',g:'event',glyph:'rings',lon:2.802586,lat:41.674901,off:{},ls:'l',label:'The Wedding',sub:'September 3',short:'The Wedding'}
 ];
@@ -234,11 +236,11 @@ function edges(W,H,s){
     st[r.o.id]={x,y,out:x<m||x>W-m||y<m||y>H-m,hidden:r.g.classList.contains('hide')||(r.o.id==='wedding'&&insetOn)};
   });
   // both Barcelona seals off the page: one "Barcelona" arrow instead of two
-  const both=st.welcome.out&&st.bonay.out&&!st.welcome.hidden&&!st.bonay.hidden;
+  const both=st.welcome.out&&st.bonay.out&&st.church.out&&!st.welcome.hidden&&!st.bonay.hidden&&!st.church.hidden;
   const shown=[];
   PINS.forEach(r=>{
     const q=st[r.o.id];let vis=q.out&&!q.hidden,merged=false;
-    if(both&&r.o.id==='welcome')vis=false;
+    if(both&&(r.o.id==='welcome'||r.o.id==='church'))vis=false;
     if(both&&r.o.id==='bonay')merged=true;
     r.chip.classList.toggle('gone',!vis);r.merged=merged;
     if(!vis)return;
