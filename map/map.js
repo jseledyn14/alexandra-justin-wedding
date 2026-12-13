@@ -13,8 +13,8 @@ let seed=7;const rnd=()=>{seed=(seed*16807)%2147483647;return(seed-1)/2147483646
 const INFO={
   welcome:{k:'September 1, 2027',n:'Welcome Party',p:'Cotton House Hotel, Gran Via de les Corts Catalanes 670. Time and details to come.',q:'Cotton House Hotel, Gran Via de les Corts Catalanes 670, Barcelona'},
   bonay:{k:'Our wedding-week hotel',n:'Casa Bonay',p:'Gran Via de les Corts Catalanes 700. Wedding-week transportation departs from and returns to this property.',q:'Casa Bonay, Gran Via de les Corts Catalanes 700, Barcelona'},
-  church:{k:'September 3, 2027 · 1:30 pm',n:'The Wedding Mass',p:'Basílica de la Puríssima Concepció, Carrer d\'Aragó 299. A short walk from Casa Bonay.',q:'Basílica de la Puríssima Concepció, Carrer d\'Aragó 299, Barcelona'},
-  wedding:{k:'September 3, 2027 · after the mass',n:'The Celebration',p:'El Convent de Blanes, Passeig de Carles Faust 4, Blanes. About 70 km up the coast from Barcelona. Times to come.',q:'El Convent de Blanes, Passeig de Carles Faust 4, Blanes'},
+  church:{k:'September 3, 2027 · 1:30 pm',n:'The Wedding',p:'Basílica de la Puríssima Concepció, Carrer d\'Aragó 299. A short walk from Casa Bonay.',q:'Basílica de la Puríssima Concepció, Carrer d\'Aragó 299, Barcelona'},
+  wedding:{k:'September 3, 2027 · after the wedding',n:'Reception',p:'El Convent de Blanes, Passeig de Carles Faust 4, Blanes. About 70 km up the coast from Barcelona. Times to come.',q:'El Convent de Blanes, Passeig de Carles Faust 4, Blanes'},
   airport:{k:'Getting here',n:'Barcelona Airport (BCN)',p:'Josep Tarradellas Barcelona-El Prat, about 25 minutes by car from the city. Plan to land by the morning of Wednesday, September 1, in time for the welcome party.',q:'Josep Tarradellas Barcelona-El Prat Airport'}
 };
 
@@ -33,7 +33,7 @@ const L={
     sides:{airport:-1,welcome:-1,church:-1,bonay:1,wedding:-1},
     sag:[255,-240],pgTop:-430,pgName:'Passeig de Gràcia',gvOff:'26%',
     title:[46,40,1]},
-  tall:{W:1000,H:1880,ui:1.6,art:1.3,ds:1,dc:[480,930],fade:46,rough:3,B:.75,
+  tall:{W:1000,H:1880,top:120,ui:1.6,art:1.3,ds:1,dc:[480,930],fade:46,rough:3,B:.75,
     coast:[[1120,150],[1000,190],[930,240],[890,280],[930,300],[975,330],[965,372],[915,392],[895,440],[908,505],[930,600],[942,700],[936,800],[906,905],[846,1005],[758,1105],[660,1195],[562,1262],[468,1310],[376,1372],[286,1460],[198,1568],[120,1696],[56,1880]],
     close:[[56,1980],[1220,1980],[1220,150]],
     airport:[165,1500],airAng:-52,convent:[872,330],palomera:[965,478],town:[[700,262],[742,250],[728,300],[780,282],[668,300],[762,322],[700,338]],
@@ -99,12 +99,12 @@ let cur=null,sel=null;const host=$('#chart');
 function draw(){
   const key=host.clientWidth<760?'tall':'wide';if(key===cur)return;cur=key;seed=7;
   const S=L[key],{W,H,ui,art}=S;host.innerHTML='';host.dataset.layout=key;
-  const svg=el('svg',{viewBox:`0 0 ${W} ${H}`,role:'img','aria-label':'Hand-drawn map: the airport, downtown Barcelona with the welcome party, hotel and church, and El Convent de Blanes up the coast'},host);
+  const T0=S.top||0,svg=el('svg',{viewBox:`0 ${T0} ${W} ${H-T0}`,role:'img','aria-label':'Hand-drawn map: the airport, downtown Barcelona with the welcome party, hotel and church, and El Convent de Blanes up the coast'},host);
   const defs=el('defs',{},svg);
   defs.innerHTML=`
    <filter id="rough" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".03" numOctaves="2" seed="5" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="${S.rough}" xChannelSelector="R" yChannelSelector="G"/></filter>
    <filter id="feather" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="${S.fade*.55}"/></filter>
-   <mask id="fadeM" maskUnits="userSpaceOnUse" x="0" y="0" width="${W}" height="${H}"><rect x="${S.fade}" y="${S.fade}" width="${W-2*S.fade}" height="${H-2*S.fade}" fill="#fff" filter="url(#feather)"/></mask>
+   <mask id="fadeM" maskUnits="userSpaceOnUse" x="0" y="0" width="${W}" height="${H}"><rect x="${S.fade}" y="${S.fade+T0}" width="${W-2*S.fade}" height="${H-2*S.fade-T0}" fill="#fff" filter="url(#feather)"/></mask>
    <pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><path d="M0 0V7" stroke="${INK}" stroke-width=".8" opacity=".22"/></pattern>`;
 
   const art_=el('g',{mask:'url(#fadeM)'},svg);
@@ -198,8 +198,8 @@ function draw(){
     {id:'airport',g:'air',glyph:'plane',at:[S.airport[0],S.airport[1]-40*art],label:'The Airport',sub:''},
     {id:'welcome',g:'event',glyph:'glass',at:[wd[0],wd[1]-(V.welcome.h*B)-R0-6],label:'Welcome Party',sub:'Sept 1'},
     {id:'bonay',g:'hotel',glyph:'hotel',at:[bd[0],bd[1]-(V.bonay.h*B)-R0-6],label:'Casa Bonay',sub:''},
-    {id:'church',g:'event',glyph:'church',at:[cd[0]+13*B,cd[1]-(V.church.h*B)-R0-6],label:'Wedding Mass',sub:'Sept 3 · 1:30 pm'},
-    {id:'wedding',g:'event',glyph:'rings',at:[cx-12*art,cy-(62*1.25*art)-R0-4],label:'The Celebration',sub:'Sept 3'}
+    {id:'church',g:'event',glyph:'church',at:[cd[0]+13*B,cd[1]-(V.church.h*B)-R0-6],label:'The Wedding',sub:'Sept 3 · 1:30 pm'},
+    {id:'wedding',g:'event',glyph:'rings',at:[cx-12*art,cy-(62*1.25*art)-R0-4],label:'Reception',sub:'Sept 3'}
   ];
   PINS.forEach(o=>{
     const ev=o.g==='event',g=el('g',{class:'pin','data-id':o.id,tabindex:0,role:'button','aria-label':o.label,transform:`translate(${f(o.at[0])} ${f(o.at[1])})`},seals);

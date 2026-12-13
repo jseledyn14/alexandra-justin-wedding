@@ -5,73 +5,27 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Alexandra &amp; Justin · September 2027</title>
 <link rel="stylesheet" href="/assets/site.css">
-<style>
-  .home .page-title{font-family:'Lily of Sorrows Smudgy','Lily of Sorrows',cursive;text-transform:none;font-size:clamp(44px,5vw,66px);word-spacing:.15em;margin-bottom:22px}
-  .dates{display:grid;grid-template-columns:1fr 1px 1fr;gap:0 26px;align-items:start;margin:0 auto 38px}
-  .dates .rule-v{background:var(--primary);opacity:.3;height:100%}
-  .date .d{font-family:'Lily of Sorrows Smudgy','Lily of Sorrows',cursive;white-space:nowrap;font-size:clamp(28px,2.6vw,38px);line-height:1;word-spacing:.2em}
-  .date .w{font-size:14px;letter-spacing:.22em;text-transform:uppercase;opacity:.6;margin:10px 0 14px}
-  .date .e{font-family:'Rothenburg Decorative',serif;font-size:clamp(21px,2vw,26px);text-transform:lowercase;line-height:1.15}
-  .date .v{font-size:17px;line-height:1.5;opacity:.85;margin-top:4px}
-  .date .then{margin:10px 0 8px;padding-top:26px;font-size:22px}
-  .date .then::before{height:20px}
-  .frame{position:relative;margin:0 auto;max-width:860px;padding:14px;background:#FBF7EF;border:1px solid rgba(95,29,8,.55);box-shadow:0 22px 44px -26px rgba(28,17,8,.6)}
-  .frame::before{content:'';position:absolute;inset:6px;border:1px solid rgba(95,29,8,.3);pointer-events:none}
-  .frame img{display:block;width:100%;height:auto;filter:sepia(.18) contrast(1.03)}
-  .frame i{position:absolute;width:16px;height:16px;border:1px solid rgba(95,29,8,.55);background:#FBF7EF;transform:rotate(45deg)}
-  .frame i:nth-of-type(1){left:-9px;top:-9px}.frame i:nth-of-type(2){right:-9px;top:-9px}.frame i:nth-of-type(3){left:-9px;bottom:-9px}.frame i:nth-of-type(4){right:-9px;bottom:-9px}
-  .actions{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:40px}
-  .btn.solid{background:var(--primary);color:var(--cream)}
-  .btn.solid:hover{background:transparent;color:var(--primary)}
-  @media (max-width:700px){
-    .dates{grid-template-columns:1fr;gap:34px}
-    .dates .rule-v{width:46px;height:1px;margin:0 auto}
-    .frame{padding:8px}.frame::before{inset:3px}
-  }
-</style>
 </head>
-<body class="chapter" data-page="home">
-<nav class="sidebar" id="sidebar" aria-label="Site"></nav>
+<body class="chapter deck" data-page="home">
+<nav id="sidebar" aria-label="Sections"></nav>
 <div class="app-main">
-  <div class="spread">
-    <main class="chapter-panel left">
-      <div class="chapter-inner home">
-        <div class="page-kicker">the marriage of</div>
-        <h1 class="page-title">Alexandra &amp; Justin</h1>
-        <div class="divider"></div>
-        <div class="dates">
-          <div class="date">
-            <div class="d">September 1</div>
-            <div class="w">Wednesday</div>
-            <div class="e">welcome party</div>
-            <div class="v">Cotton House, Barcelona</div>
-          </div>
-          <div class="rule-v" aria-hidden="true"></div>
-          <div class="date">
-            <div class="d">September 3</div>
-            <div class="w">Friday</div>
-            <div class="e">the wedding mass</div>
-            <div class="v">1:30 pm, Basílica de la Puríssima Concepció</div>
-            <div class="then">then</div>
-            <div class="e">the celebration</div>
-            <div class="v">El Convent de Blanes</div>
-          </div>
-        </div>
-        <figure class="frame">
-          <img src="/hero-web.jpg" width="800" height="572" alt="Black and white aerial photograph of Blanes, its bay and the headland of El Convent">
-          <i></i><i></i><i></i><i></i>
-        </figure>
+  <div class="spread home-spread">
+    <figure class="pic-page framed">
+      <img src="/img/deck/frame.jpg" alt="">
+      <div class="over">
+        <div class="sm">the marriage of</div>
+        <div class="lg">Alexandra</div>
+        <div class="sm">and</div>
+        <div class="lg">Justin</div>
       </div>
-    </main>
-    <main class="chapter-panel right" data-tabs>
-      <div class="chapter-inner">
-        <div class="page-kicker">within these pages</div>
-        <h1 class="page-title">contents</h1>
-        <div class="divider"></div>
+    </figure>
+    <figure class="pic-page toc-page" data-tabs>
+      <img src="/img/deck/heart.jpg" alt="Detail of a painting: a hand holding a flaming heart">
+      <nav class="over" aria-label="Contents">
+        <h1>Table of Contents</h1>
         <ol class="toc" id="toc"></ol>
-        <div class="actions"><a class="btn solid" href="/rsvp/">RSVP</a></div>
-      </div>
-    </main>
+      </nav>
+    </figure>
   </div>
 </div>
 <script src="/assets/site.js"></script>
