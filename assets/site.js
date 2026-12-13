@@ -19,31 +19,57 @@ const ROMAN = ['I','II','III','IV','V','VI','VII','VIII','IX','X'];
 (function renderBook() {
   const nav = document.getElementById('sidebar');
   const cur = document.body.dataset.page;
-  const pages = document.querySelectorAll('.text-page, .chapter-panel');
   const small = matchMedia('(max-width:1100px)').matches;
-  const host = (small && document.querySelector('.spread')) || document.querySelector('[data-tabs]') || pages[pages.length - 1];
-  // thumb-index tabs on the fore-edge of the page
+  const host = (small && document.querySelector('.spread')) || document.querySelector('[data-tabs]');
+  // thumb-index tabs cut into the fore-edge of the book
   if (nav && host) {
     nav.className = 'thumbs';
     nav.setAttribute('aria-label', 'Sections');
-    const tabs = [{ id: '', tab: 'Contents' }].concat(PAGES.map((p, i) => ({ ...p, n: ROMAN[i] })));
+    const tabs = [{ id: '', tab: 'Contents' }].concat(PAGES);
     nav.innerHTML = `<ul>${tabs.map(p => { const on = (p.id || 'home') === cur;
-      return `<li><a href="/${p.id ? p.id + '/' : ''}" class="${on ? 'active' : ''}"${on ? ' aria-current="page"' : ''}>${p.n ? `<span class="n">${p.n}</span>` : ''}${p.tab || p.title}</a></li>`; }).join('')}</ul>`;
+      return `<li><a href="/${p.id ? p.id + '/' : ''}" class="${on ? 'active' : ''}"${on ? ' aria-current="page"' : ''}>${p.tab || p.title}</a></li>`; }).join('')}</ul>`;
     host.prepend(nav);
     const a = nav.querySelector('a.active'), ul = nav.querySelector('ul');
     if (a && ul.scrollWidth > ul.clientWidth) ul.scrollLeft = a.offsetLeft - ul.clientWidth / 2 + a.clientWidth / 2;
   }
-  // running head and folio on each page
-  const me = PAGES.find(p => p.id === cur);
-  pages.forEach((pg, i) => {
-    const rh = document.createElement('div'); rh.className = 'runhead';
-    rh.innerHTML = `<a href="/">Alexandra &amp; Justin</a><span>${me ? me.title : 'Contents'}</span>`;
-    pg.prepend(rh);
-    const fo = document.createElement('div'); fo.className = 'folio';
-    fo.textContent = me ? PAGE_NO[me.id] : 'i';
-    pg.append(fo);
-  });
-  // the contents list on the opening page
   const toc = document.getElementById('toc');
-  if (toc) toc.innerHTML = PAGES.map((p, i) => `<li><a href="/${p.id}/"><span class="t">${p.title}</span><span class="dots"></span><span class="pg">${PAGE_NO[p.id]}</span></a></li>`).join('');
+  if (toc) toc.innerHTML = PAGES.map(p => `<li><a href="/${p.id}/">${p.title}</a></li>`).join('');
+})();
+
+/* A book page doesn't scroll. Text flows into page-sized columns and you turn
+   pages with the corner arrows, the arrow keys, or a swipe. */
+(function paginate() {
+  const page = document.querySelector('.text-page');
+  if (!page || page.classList.contains('whole')) return;
+  const inner = page.querySelector('.inner'), flow = page.querySelector('.flow');
+  if (!flow) return;
+  const bar = document.createElement('div'); bar.className = 'turn';
+  bar.innerHTML = '<button class="prev" aria-label="Previous page">&#8249;</button><span class="pn"></span><button class="next" aria-label="Next page">&#8250;</button>';
+  page.append(bar);
+  let n = 1, i = 0, step = 0;
+  function layout() {
+    const w = inner.clientWidth - parseFloat(getComputedStyle(inner).paddingLeft) - parseFloat(getComputedStyle(inner).paddingRight);
+    const gap = 80;
+    flow.style.width = w + 'px'; flow.style.columnWidth = w + 'px'; flow.style.columnGap = gap + 'px';
+    step = w + gap;
+    n = Math.max(1, Math.round((flow.scrollWidth + gap) / step));
+    i = Math.min(i, n - 1); go(i, true);
+  }
+  function go(k, instant) {
+    i = Math.max(0, Math.min(n - 1, k));
+    flow.style.transition = instant ? 'none' : '';
+    flow.style.transform = `translateX(${-i * step}px)`;
+    bar.hidden = n < 2;
+    bar.querySelector('.pn').textContent = `${i + 1} / ${n}`;
+    bar.querySelector('.prev').disabled = i === 0; bar.querySelector('.next').disabled = i === n - 1;
+  }
+  bar.querySelector('.prev').onclick = () => go(i - 1);
+  bar.querySelector('.next').onclick = () => go(i + 1);
+  addEventListener('keydown', e => { if (e.key === 'ArrowRight') go(i + 1); if (e.key === 'ArrowLeft') go(i - 1); });
+  let x0 = null;
+  page.addEventListener('touchstart', e => { x0 = e.touches[0].clientX }, { passive: true });
+  page.addEventListener('touchend', e => { if (x0 == null) return; const dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 50) go(i + (dx < 0 ? 1 : -1)); x0 = null });
+  addEventListener('resize', layout);
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(layout);
+  layout();
 })();
