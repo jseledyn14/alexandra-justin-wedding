@@ -1,339 +1,239 @@
-const C=Math.cos(41.5*Math.PI/180),K=1000,KM=0.1112;      // map units: 1 unit = 0.001° latitude ≈ 111 m
-const P=(lo,la)=>[lo*C*K,-la*K];
-const NS='http://www.w3.org/2000/svg';
+/* The map: one hand-drawn scene, not to scale.
+   Airport at the bottom, downtown blown up in the middle, the convent "just north" at the top.
+   Two compositions: 'wide' (landscape screens) and 'tall' (phones). Everything is drawn here, no map data. */
+(()=>{
+const NS='http://www.w3.org/2000/svg',INK='#5F1D08',PAPER='#F8F2E6',SEA='#E6D6BC';
 const $=s=>document.querySelector(s);
-const svg=$('#svg'),mapEl=$('#map'),itemsEl=$('#items');
-const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const el=(t,a={},p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e};
-const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const f=n=>Math.round(n*10)/10;
+const pd=pts=>'M'+pts.map(p=>f(p[0])+' '+f(p[1])).join('L');
+let seed=7;const rnd=()=>{seed=(seed*16807)%2147483647;return(seed-1)/2147483646};
 
-/* compass rose points */
-(()=>{const g=$('#pts');
- const pt=(len,w,rot)=>{const r=el('g',{transform:`rotate(${rot})`},g);
-  el('path',{d:`M0 ${-len}L${-w} ${-w}L0 0Z`,fill:'#F8F2E6'},r);el('path',{d:`M0 ${-len}L${w} ${-w}L0 0Z`,fill:'#5F1D08'},r)};
- for(let i=0;i<4;i++)pt(24,5.5,45+i*90);for(let i=0;i<4;i++)pt(41,8,i*90)})();
-
-/* ---------- camera: free pan and zoom, plus three presets ---------- */
-const PRESETS={
-  bcn:  {c:[2.1625,41.3960],cn:[2.1650,41.3960],w:140,wn:118},
-  bla:  {c:[2.7985,41.6760],w:98, wn:80},
-  coast:{c:[2.4150,41.4850],w:700,wn:690}
+/* ---------------- what the seals open ---------------- */
+const INFO={
+  welcome:{k:'September 1, 2027',n:'Welcome Party',p:'Cotton House Hotel, Gran Via de les Corts Catalanes 670. Time and details to come.',q:'Cotton House Hotel, Gran Via de les Corts Catalanes 670, Barcelona'},
+  bonay:{k:'Our wedding-week hotel',n:'Casa Bonay',p:'Gran Via de les Corts Catalanes 700. Wedding-week transportation departs from and returns to this property.',q:'Casa Bonay, Gran Via de les Corts Catalanes 700, Barcelona'},
+  church:{k:'Our church',n:'Basílica de la Puríssima Concepció',p:'Carrer d\'Aragó 299. Time and details to come.',q:'Basílica de la Puríssima Concepció, Carrer d\'Aragó 299, Barcelona'},
+  wedding:{k:'September 3, 2027',n:'The Wedding',p:'El Convent de Blanes, Passeig de Carles Faust 4, Blanes. About 70 km up the coast from Barcelona. Time and details to come.',q:'El Convent de Blanes, Passeig de Carles Faust 4, Blanes'},
+  airport:{k:'Getting here',n:'Barcelona Airport (BCN)',p:'Josep Tarradellas Barcelona-El Prat, about 25 minutes by car from the city. Plan to land by the morning of Wednesday, September 1, in time for the welcome party.',q:'Josep Tarradellas Barcelona-El Prat Airport'}
 };
-const MINW=22,MAXW=780,BLA=P(2.7985,41.6760);
-const WB={x0:P(1.95,0)[0],x1:P(3.10,0)[0],y0:-41.85*K,y1:-41.20*K};
-let cam=null,raf=0;
-const mapW=()=>mapEl.clientWidth,mapH=()=>mapEl.clientHeight;
-const aspect=()=>mapH()/mapW();
-const narrow=()=>mapW()<560;
-const target=v=>{const V=PRESETS[v],[x,y]=P(...((narrow()&&V.cn)||V.c));return{x,y,w:Math.max(narrow()?V.wn:V.w,0)}};
-function fit(c){const w=clamp(c.w,MINW,MAXW);return{x:clamp(c.x,WB.x0,WB.x1),y:clamp(c.y,WB.y0,WB.y1),w}}
-function setCam(c){cam=fit(c);const h=cam.w*aspect();svg.setAttribute('viewBox',`${cam.x-cam.w/2} ${cam.y-h/2} ${cam.w} ${h}`);place()}
-function flyTo(b){
-  b=fit(b);cancelAnimationFrame(raf);const a={...cam};
-  if(reduce){setCam(b);return}
-  const t0=performance.now(),D=1200;
-  const step=t=>{const k=Math.min(1,(t-t0)/D),e=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;
-    setCam({x:a.x+(b.x-a.x)*e,y:a.y+(b.y-a.y)*e,w:Math.exp(Math.log(a.w)+(Math.log(b.w)-Math.log(a.w))*e)});
-    if(k<1)raf=requestAnimationFrame(step)};
-  raf=requestAnimationFrame(step);
-}
-const fly=v=>flyTo(target(v));
-function zoomAt(px,py,f){ // keep the point under (px,py) fixed
-  const W=mapW(),H=mapH(),w2=clamp(cam.w*f,MINW,MAXW),u=px-W/2,v=py-H/2;
-  setCam({x:cam.x+u*(cam.w-w2)/W,y:cam.y+v*(cam.w-w2)/W,w:w2});
-}
 
-/* ---------- glyphs (drawn in screen px, centred on 0,0) ---------- */
-const INK='#5F1D08',PAPER='#F8F2E6';
+/* ---------------- the two compositions ---------------- */
+const L={
+  wide:{W:1600,H:1000,ui:1,art:1.15,ds:.95,dc:[720,500],fade:70,rough:2.2,
+    coast:[[470,1090],[530,975],[592,905],[672,866],[740,850],[800,826],[862,790],[920,742],[975,690],[1030,630],[1092,556],[1160,472],[1222,398],[1262,338],[1290,292],[1308,262],[1340,248],[1380,262],[1412,252],[1430,222],[1468,190],[1530,158],[1610,118],[1720,70]],
+    close:[[1800,70],[1800,1200],[470,1200]],
+    airport:[330,915],airAng:-24,convent:[1366,228],palomera:[1352,318],town:[[1222,272],[1250,262],[1238,300],[1270,250],[1202,300],[1268,286],[1192,272]],
+    blanesLab:[1250,300],cbLab:[1395,392],
+    montjuic:[548,800],tibi:[330,272],hills:[[205,335,1],[470,215,1.05],[565,185,.9],[130,450,.85],[1010,215,1],[1090,180,1.1],[1170,250,.85],[1280,178,.95]],
+    pines:[[1328,206],[1402,206],[1310,232],[1420,234],[515,790],[598,792],[1150,300],[1120,325],[262,360]],
+    roadA:[[360,872],[420,800],[442,700],[449,588]],roadA_lab:.18,
+    roadB:[[991,411],[1060,432],[1140,410],[1206,352],[1255,302],[1298,264],[1338,242]],
+    ship:[1150,820],serpent:[1410,585],compass:[1470,850],sea:[1240,700],maresme:[1085,292],bcn:[418,548],
+    sides:{airport:-1,welcome:-1,church:-1,bonay:1,wedding:-1},
+    sag:[255,-240],pgTop:-430,pgName:'Passeig de Gràcia',gvOff:'26%',
+    title:[46,40,1]},
+  tall:{W:1000,H:1880,ui:1.6,art:1.3,ds:1,dc:[480,930],fade:46,rough:3,B:.75,
+    coast:[[1120,150],[1000,190],[930,240],[890,280],[930,300],[975,330],[965,372],[915,392],[895,440],[908,505],[930,600],[942,700],[936,800],[906,905],[846,1005],[758,1105],[660,1195],[562,1262],[468,1310],[376,1372],[286,1460],[198,1568],[120,1696],[56,1880]],
+    close:[[56,1980],[1220,1980],[1220,150]],
+    airport:[165,1500],airAng:-52,convent:[872,330],palomera:[965,478],town:[[700,262],[742,250],[728,300],[780,282],[668,300],[762,322],[700,338]],
+    blanesLab:[800,420],cbLab:null,
+    montjuic:[300,1290],tibi:[205,410],hills:[[80,320,1],[330,300,1.05],[470,370,.85],[60,500,.85],[540,240,.8]],
+    pines:[[850,300],[960,300],[840,352],[245,1280],[358,1282],[610,330]],
+    roadA:[[182,1452],[130,1300],[150,1150],[195,1023]],roadA_lab:.15,
+    roadB:[[765,837],[805,760],[832,640],[850,540],[866,450],[882,392]],
+    ship:[690,1490],serpent:[880,1230],compass:[840,1680],sea:[600,1790],maresme:null,bcn:null,
+    sides:{airport:1,welcome:-1,church:-1,bonay:1,wedding:-1},
+    sag:[300,-250],pgTop:-210,pgName:'Pg. de Gràcia',gvOff:'22%',gvDy:30,
+    title:[30,40,1.2]}
+};
+
+/* ---------------- glyphs, drawn upright around (0,0) with the base at y=0 ---------------- */
 const G={
-  hill:`<path d="M-18 8C-13 -5 -6 -12 0 -12C7 -12 13 -4 18 8" fill="${PAPER}"/><path d="M-2 -9L1 8M3 -9L7 8M8 -4L12 8M-7 -5L-5 8" fill="none"/>`,
-  tibi:`<path d="M-18 8C-13 -5 -6 -12 0 -12C7 -12 13 -4 18 8" fill="${PAPER}"/><path d="M-2 -9L1 8M3 -9L7 8M8 -4L12 8M-7 -5L-5 8" fill="none"/><path d="M-3 -12V-17L0 -21L3 -17V-12M0 -21V-26M-1.8 -24H1.8" fill="${PAPER}"/>`,
-  montjuic:`<path d="M-20 8C-14 -3 -7 -9 0 -9C8 -9 15 -2 20 8" fill="${PAPER}"/><path d="M0 -6L2 8M5 -4L9 8M-6 -4L-5 8" fill="none"/><path d="M-6 -9V-15H-3.5V-13H-1.5V-15H1.5V-13H3.5V-15H6V-9" fill="${PAPER}"/>`,
-  sagrada:`<path d="M-18 9H18M-14 9V-6L-12 -14L-10 -6V9M-8 9V-12L-6 -22L-4 -12V9M-2 9V-18L0 -30L2 -18V9M4 9V-12L6 -22L8 -12V9M10 9V-6L12 -14L14 -6V9" fill="${PAPER}"/><path d="M0 -30V-34M-1.6 -32H1.6M-6 -22V-25M6 -22V-25" fill="none"/>`,
-  ship:`<path d="M0 6V-26M-11 6V-18M11 6V-15" fill="none"/><path d="M-2 -24Q-17 -16 -14 -3L-2 -3Z" fill="${PAPER}"/><path d="M2 -24Q17 -16 14 -3L2 -3Z" fill="${PAPER}"/><path d="M-12 -16Q-22 -11 -20 -3L-12 -3Z" fill="${PAPER}"/><path d="M12 -13Q21 -9 19 -3L12 -3Z" fill="${PAPER}"/><path d="M0 -26L8 -23L0 -20" fill="${INK}"/><path d="M-24 3Q-19 14 0 14Q19 14 24 3Z" fill="${PAPER}"/><path d="M-30 18q3.5 -4 7 0t7 0t7 0t7 0t7 0t7 0t7 0t7 0" fill="none" opacity=".7"/>`,
-  serpent:`<path d="M-38 8Q-33 -8 -28 8Q-23 -8 -18 8Q-13 -8 -8 8" fill="none"/><path d="M-8 8Q-2 8 2 0Q5 -8 11 -9Q18 -9 19 -3L13 -2L19 1Q15 6 9 4" fill="${PAPER}"/><circle cx="10" cy="-5" r="1.2" fill="${INK}"/><path d="M-40 14q3.5 -4 7 0t7 0t7 0t7 0t7 0t7 0" fill="none" opacity=".7"/>`
+  hill:`<path d="M-26 0C-19 -18 -9 -26 0 -26C10 -26 19 -17 26 0" fill="${PAPER}"/><path d="M-3 -21L1 0M5 -20L10 0M12 -12L16 0M-10 -14L-8 0" fill="none"/>`,
+  tibi:`<path d="M-30 0C-22 -20 -10 -28 0 -28C12 -28 22 -19 30 0" fill="${PAPER}"/><path d="M-4 -24L0 0M6 -22L11 0M14 -12L18 0M-12 -15L-9 0" fill="none"/><path d="M-5 -28V-36L0 -42L5 -36V-28M0 -42V-50M-3 -47H3" fill="${PAPER}"/>`,
+  montjuic:`<path d="M-46 0C-34 -20 -16 -30 0 -30C18 -30 34 -19 46 0" fill="${PAPER}"/><path d="M-6 -26L-2 0M6 -25L11 0M18 -16L22 0M-18 -18L-15 0M30 -8L32 0" fill="none"/><path d="M-12 -30V-42H-8V-38H-4V-42H4V-38H8V-42H12V-30" fill="${PAPER}"/><path d="M-2 -30V-34H2V-30" fill="none"/>`,
+  sagrada:`<path d="M-26 0H26M-21 0V-14L-18 -26L-15 -14V0M-12 0V-22L-9 -38L-6 -22V0M-3 0V-30L0 -50L3 -30V0M6 0V-22L9 -38L12 -22V0M15 0V-14L18 -26L21 -14V0" fill="${PAPER}"/><path d="M0 -50V-56M-2.4 -53H2.4M-9 -38V-42M9 -38V-42M-18 -26V-29M18 -26V-29" fill="none"/><path d="M-26 0V-8H26V0" fill="${PAPER}"/>`,
+  cotton:`<path d="M-30 0V-34H30V0Z" fill="${PAPER}"/><path d="M-33 -34L-26 -44H26L33 -34Z" fill="${PAPER}"/><path d="M-8 -44V-51H8V-44" fill="${PAPER}"/><path d="M0 -51V-62L10 -58.5L0 -55" fill="none"/><path d="M-4 0V-7Q0 -12 4 -7V0" fill="none"/><path d="M-24 -28V-22M-14 -28V-22M14 -28V-22M24 -28V-22M-24 -16V-10M-14 -16V-10M14 -16V-10M24 -16V-10M-30 -34H30" fill="none"/>`,
+  bonay:`<path d="M-20 0V-58H20V0Z" fill="${PAPER}"/><path d="M-20 -58q3.5 -7 7 0q3.5 -8 7 0q3 -6 6 0q3.5 -8 7 0q3.5 -7 7 0q3 -6 6 0" fill="${PAPER}"/><path d="M-22 -46H22M-22 -35H22M-22 -24H22M-22 -13H22" fill="none"/><path d="M-13 -52V-48M-4 -52V-48M5 -52V-48M14 -52V-48M-13 -41V-37M-4 -41V-37M5 -41V-37M14 -41V-37M-13 -30V-26M-4 -30V-26M5 -30V-26M14 -30V-26M-13 -19V-15M-4 -19V-15M5 -19V-15M14 -19V-15" fill="none"/><path d="M-10 0V-6Q-7 -9 -4 -6V0M4 0V-6Q7 -9 10 -6V0" fill="none"/>`,
+  church:`<path d="M-34 0V-26L-16 -40L2 -26V0Z" fill="${PAPER}"/><circle cx="-16" cy="-27" r="5" fill="${PAPER}"/><path d="M-16 -32V-22M-21 -27H-11" fill="none"/><path d="M-27 0V-10Q-25 -14 -23 -10V0M-9 0V-10Q-7 -14 -5 -10V0" fill="none"/><path d="M5 0V-52H21V0Z" fill="${PAPER}"/><path d="M5 -52L13 -76L21 -52Z" fill="${PAPER}"/><path d="M13 -76V-84M10 -81H16M9 -44V-36Q13 -40 17 -36V-44Z" fill="none"/><path d="M9 0V-8Q13 -12 17 -8V0" fill="none"/>`,
+  convent:`<path d="M-50 0V-20H26V0Z" fill="${PAPER}"/><path d="M-53 -20L-46 -28H22L29 -20Z" fill="${PAPER}"/><path d="M-44 0V-9Q-41 -14 -38 -9V0M-32 0V-9Q-29 -14 -26 -9V0M-20 0V-9Q-17 -14 -14 -9V0M-8 0V-9Q-5 -14 -2 -9V0M4 0V-9Q7 -14 10 -9V0M16 0V-9Q19 -14 22 -9V0" fill="none"/><path d="M26 0V-44H40V0Z" fill="${PAPER}"/><path d="M26 -44Q33 -56 40 -44Z" fill="${PAPER}"/><path d="M33 -53V-61M30 -58H36M30 -38V-31Q33 -34 36 -31V-38Z" fill="none"/>`,
+  cypress:`<path d="M0 0Q-5 -14 0 -30Q5 -14 0 0Z" fill="${PAPER}"/>`,
+  pine:`<path d="M0 0V-9" fill="none"/><path d="M-12 -9Q-12 -20 0 -21Q12 -20 12 -9Q6 -6 0 -8Q-6 -6 -12 -9Z" fill="${PAPER}"/>`,
+  house:`<path d="M-7 0V-9L0 -15L7 -9V0Z" fill="${PAPER}"/><path d="M-2 0V-4H2V0" fill="none"/>`,
+  rock:`<path d="M-26 4Q-22 -14 -6 -18Q10 -18 16 -8Q22 -2 26 4Z" fill="${PAPER}"/><path d="M-6 -14L-2 2M6 -14L9 2" fill="none"/><path d="M-36 10q4 -4 8 0t8 0t8 0t8 0t8 0t8 0t8 0t8 0t8 0" fill="none" opacity=".7"/>`,
+  ship:`<path d="M0 6V-30M-13 6V-21M13 6V-18" fill="none"/><path d="M-2 -28Q-20 -19 -16 -4L-2 -4Z" fill="${PAPER}"/><path d="M2 -28Q20 -19 16 -4L2 -4Z" fill="${PAPER}"/><path d="M-14 -19Q-26 -13 -23 -4L-14 -4Z" fill="${PAPER}"/><path d="M14 -16Q24 -11 22 -4L14 -4Z" fill="${PAPER}"/><path d="M0 -30L9 -27L0 -24" fill="${INK}"/><path d="M-28 3Q-22 16 0 16Q22 16 28 3Z" fill="${PAPER}"/><path d="M-36 21q4 -4.5 8 0t8 0t8 0t8 0t8 0t8 0t8 0t8 0t8 0" fill="none" opacity=".7"/>`,
+  serpent:`<path d="M-46 9Q-40 -10 -34 9Q-28 -10 -22 9Q-16 -10 -10 9" fill="none"/><path d="M-10 9Q-3 9 2 0Q6 -10 13 -11Q22 -11 23 -4L16 -2L23 1Q18 7 11 5" fill="${PAPER}"/><circle cx="12" cy="-6" r="1.4" fill="${INK}"/><path d="M-48 17q4 -4.5 8 0t8 0t8 0t8 0t8 0t8 0t8 0" fill="none" opacity=".7"/>`,
+  plane:`<path d="M0 -11L2.4 -2.4L11 2.4V5L2.4 2.4L1.2 8.5L5 11V12L0 11L-5 12V11L-1.2 8.5L-2.4 2.4L-11 5V2.4L-2.4 -2.4Z" fill="${PAPER}"/>`
 };
-const glyphPin={
+const PINGLYPH={
   glass:`<path d="M-5 -7H5Q5 1 0 2Q-5 1 -5 -7ZM0 2V8M-4 8H4" fill="none"/>`,
   rings:`<circle cx="-4.5" cy="0" r="6.5" fill="none"/><circle cx="4.5" cy="0" r="6.5" fill="none"/>`,
   hotel:`<path d="M-7 7V-1L0 -8L7 -1V7ZM-2.5 7V1H2.5V7" fill="none"/>`,
-  church:`<path d="M-7 8V-1L0 -6L7 -1V8ZM-2.5 8V2H2.5V8M0 -6V-12M-2.4 -9.5H2.4" fill="none"/>`,
+  church:`<path d="M-6 8V-1L0 -6L6 -1V8ZM0 -6V-12M-2.4 -9.5H2.4M-2 8V3H2V8" fill="none"/>`,
   plane:`<path d="M0 -9L2 -2L9 2V4L2 2L1 7L4 9V10L0 9L-4 10V9L-1 7L-2 2L-9 4V2L-2 -2Z" fill="none"/>`
 };
 function sealPath(R){let d='',n=16;for(let i=0;i<=n*4;i++){const a=i/(n*4)*Math.PI*2,r=R+1.9*Math.cos(a*n)+.5*Math.sin(a*5+1);d+=(i?'L':'M')+(r*Math.cos(a)).toFixed(2)+' '+(r*Math.sin(a)).toFixed(2)}return d+'Z'}
 const SEAL=sealPath(16);
 
-/* ---------- the things on the chart ---------- */
-const INFO={
-  welcome:{k:'September 1, 2027',n:'Welcome Party',p:'Cotton House Hotel, Gran Via de les Corts Catalanes 670, Barcelona. Time and details to come.',q:'Cotton House Hotel, Gran Via de les Corts Catalanes 670, Barcelona'},
-  wedding:{k:'September 3, 2027',n:'The Wedding',p:'El Convent de Blanes sits on the Punta de Santa Anna, where the Costa Brava begins, about 70 km up the coast from Barcelona. Time and details to come.',q:'El Convent de Blanes, Passeig de Carles Faust 4, Blanes'},
-  bonay:{k:'Our wedding-week hotel',n:'Casa Bonay',p:'A boutique hotel on the Gran Via in central Barcelona. Wedding-week transportation departs from and returns to this property.',q:'Casa Bonay, Gran Via de les Corts Catalanes 700, Barcelona'},
-  church:{k:'Our church',n:'Basílica de la Puríssima Concepció',p:'Carrer d\'Aragó 299, Barcelona. Time and details to come.',q:'Basílica de la Puríssima Concepció, Carrer d\'Aragó 299, Barcelona'},
-  airport:{k:'Getting here',n:'Barcelona Airport (BCN)',p:'Josep Tarradellas Barcelona-El Prat, about 13 km south-west of the city centre. Plan to land by the morning of Wednesday, September 1, in time for the welcome party.',q:'Josep Tarradellas Barcelona-El Prat Airport'}
-};
-const REGIONS=[];       // districts + neighbourhoods, from the city's open data
-const FAR=330;                  // above this width the chart shows the whole coast
-const ITEMS=[
-  // hills first so everything sits on top of them
-  ...[[2.092,41.4060],[2.103,41.4130,1.1],[2.113,41.4180],[2.1330,41.4215,1.1],[2.1465,41.4250],[2.1585,41.4190,.9]].map(([lo,la,s])=>({t:'hill',lon:lo,lat:la,sc:s||1,lod:[0,FAR]})),
-  {t:'tibi',lon:2.1186,lat:41.4219,label:'Tibidabo',ls:'l',ls2:'it',lod:[0,FAR]},
-  {t:'montjuic',lon:2.1625,lat:41.3640,label:'Montjuïc',ls:'l',ls2:'it',lod:[0,FAR]},
-  {t:'sagrada',lon:2.1744,lat:41.4036,label:'Sagrada Família',ls:'r',ls2:'it',sc:1.15,lod:[0,FAR]},
-  {t:'ship',lon:2.2440,lat:41.3500,sc:.95,lod:[0,FAR],wide:1},
-  {t:'ship',lon:2.8530,lat:41.6680,sc:1.25,lod:[0,170],wide:1},
-  {t:'serpent',lon:2.6100,lat:41.4150,lod:[FAR,9999]},
-  {t:'ship',lon:2.3150,lat:41.5200,sc:.8,lod:[FAR,9999]},
-  ...[[2.718,41.664],[2.745,41.693,1.15],[2.778,41.706],[2.812,41.719,1.1],[2.838,41.730],[2.700,41.695]].map(([lo,la,s])=>({t:'hill',lon:lo,lat:la,sc:s||1,lod:[0,170]})),
-  // names
-  {t:'name',lon:2.2330,lat:41.3860,label:'Mar Mediterrània',size:15,sea:1,sp:3,it:1,lod:[45,FAR],wide:1},
-  {t:'name',lon:2.7790,lat:41.6680,n:[2.7770,41.6580],label:'Blanes',size:32,lod:[0,170]},
-  {t:'name',lon:2.8440,lat:41.7040,label:'Lloret de Mar',size:17,wide:1,lod:[0,170]},
-  {t:'name',lon:2.8300,lat:41.6500,label:'where the Costa Brava begins',size:21,sea:1,wide:1,lod:[0,170]},
-  {t:'name',lon:2.7500,lat:41.6460,label:'Malgrat de Mar',size:15,wide:1,lod:[0,170]},
-  {t:'name',lon:2.6900,lat:41.3500,n:[2.64,41.300],label:'Mar Mediterrània',size:19,sea:1,sp:5,it:1,lod:[FAR,9999]},
-  {t:'name',lon:2.0500,lat:41.4250,n:[2.105,41.450],label:'Barcelona',size:32,lod:[FAR,9999]},
-  {t:'name',lon:2.7000,lat:41.7500,label:'Blanes',size:28,lod:[FAR,9999]},
-  {t:'name',lon:2.3000,lat:41.6100,label:'Maresme',size:16,it:1,lod:[FAR,9999]},
-  {t:'route',lon:2.49466,lat:41.53430,rot:-28.0,label:'about 70 km up the coast',lod:[FAR,9999]},
-  // street names
-  {t:'av',a:[2.1490,41.3750],b:[2.1875,41.4035],f:.2,label:'Gran Via',lod:[0,330]},
-  {t:'av',a:[2.1700,41.3870],b:[2.1618,41.3975],f:.55,label:'Passeig de Gràcia',lod:[0,330]},
-  {t:'av',a:[2.1700,41.3870],b:[2.1775,41.3758],f:.55,label:'La Rambla',lod:[0,330]},
-  // pins
-  {t:'pin',id:'welcome',g:'event',glyph:'glass',lon:2.17132,lat:41.39141,off:{bcn:[-50,34],coast:[-48,30]},noff:{bcn:[-40,30],coast:[-30,26]},nls:{coast:'r'},ls:'l',label:'Welcome Party',sub:'September 1',short:'Welcome Party'},
-  {t:'pin',id:'bonay',g:'hotel',glyph:'hotel',lon:2.1740,lat:41.3935,off:{bcn:[52,-30],coast:[50,-26]},noff:{bcn:[28,28],coast:[34,-22]},ls:'r',label:'Casa Bonay',short:'Casa Bonay'},
-  {t:'pin',id:'church',g:'event',glyph:'church',lon:2.1645,lat:41.3946,off:{bcn:[-48,-38],coast:[-60,-6]},noff:{bcn:[-30,-44],coast:[-40,-24]},ls:'l',label:'Our Church',short:'Our Church'},
-  {t:'pin',id:'airport',g:'air',glyph:'plane',lon:2.0783,lat:41.2969,off:{},ls:'r',label:'Barcelona Airport',short:'Airport'},
-  {t:'pin',id:'wedding',g:'event',glyph:'rings',lon:2.802586,lat:41.674901,off:{},ls:'l',label:'The Wedding',sub:'September 3',short:'The Wedding'}
-];
-REGIONS.sort((a,b)=>b.a-a.a).forEach(r=>ITEMS.push({t:'reg',k:r.k,x:r.x,y:r.y,label:r.n,lod:r.k==='d'?[96,FAR]:[0,96],size:r.k==='d'?21:11.5}));
-
-const DOM=[],LABS=[],PINS=[],OBST=[];
-function build(){
-  ITEMS.forEach(o=>{
-    const [x,y]=o.t==='reg'?[o.x,o.y]:o.t==='av'?(()=>{const a=P(...o.a),b=P(...o.b);return[a[0]+(b[0]-a[0])*o.f,a[1]+(b[1]-a[1])*o.f]})():P(o.lon,o.lat);
-    const g=el('g',{class:'it'+(o.t==='pin'?' pin':''),'data-x':x,'data-y':y},itemsEl);
-    const inn=el('g',{class:'in'},g);
-    const rec={o,g,inn,x,y};
-    if(o.t==='pin'){
-      g.dataset.g=o.g;g.setAttribute('tabindex',0);g.setAttribute('role','button');g.setAttribute('aria-label',o.label);
-      const ev=o.g==='event';rec.R=ev?16:13;
-      rec.lead=el('line',{x1:0,y1:0,x2:0,y2:0,stroke:INK,'stroke-width':1,'stroke-dasharray':'2 3'},g);g.insertBefore(rec.lead,inn);
-      rec.dot=el('circle',{r:2.8,fill:INK},g);g.insertBefore(rec.dot,inn);
-      el('circle',{r:rec.R+7,fill:'transparent'},inn);
-      if(ev)el('circle',{class:'ring',r:rec.R+1,fill:'none',stroke:INK,'stroke-width':1.3},inn);
-      el('circle',{class:'halo',r:rec.R+6,fill:'none',stroke:INK,'stroke-width':1,'stroke-dasharray':'3 3'},inn);
-      const seal=el('g',{class:'seal'},inn);
-      if(ev){el('path',{d:SEAL,fill:INK,stroke:INK,'stroke-width':.6,'stroke-linejoin':'round'},seal);
-        el('circle',{r:12,fill:'none',stroke:PAPER,'stroke-width':.8,opacity:.7},seal);
-        const gg=el('g',{stroke:PAPER,'stroke-width':1.5,'stroke-linecap':'round','stroke-linejoin':'round'},seal);gg.innerHTML=glyphPin[o.glyph]}
-      else{el('circle',{r:rec.R,fill:PAPER,stroke:INK,'stroke-width':1.7},seal);
-        el('circle',{r:rec.R-3.3,fill:'none',stroke:INK,'stroke-width':.7,opacity:.55},seal);
-        const gg=el('g',{stroke:INK,'stroke-width':1.4,'stroke-linecap':'round','stroke-linejoin':'round',transform:'scale(.78)'},seal);gg.innerHTML=glyphPin[o.glyph]}
-      const t=el('text',{class:'lab script',x:0,y:o.sub?-1:5,'font-size':21},inn);t.textContent=o.label;rec.t1=t;
-      if(o.sub){const s=el('text',{class:'lab serif',x:0,y:14,'font-size':11,'letter-spacing':'.08em'},inn);s.textContent=o.sub;s.style.strokeWidth='3px';rec.t2=s}
-      const open=()=>{if(moved)return;show(o.id)};
-      g.addEventListener('click',open);g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();show(o.id)}});
-      PINS.push(rec);
-    }else if(o.t==='name'||o.t==='route'){
-      const t=el('text',{class:'lab '+(o.t==='route'?'serif':'script')+(o.sea?' sea':''),x:0,y:0,'text-anchor':'middle','font-size':o.size||14,'pointer-events':'none'},inn);
-      t.textContent=o.label;
-      if(o.sp)t.setAttribute('letter-spacing',o.sp);
-      if(o.it||o.t==='route'){t.setAttribute('font-style','italic');t.style.fontFamily="'Konstytucyja',Georgia,serif"}
-      if(o.t==='route'){t.setAttribute('font-size',13);t.setAttribute('letter-spacing','.04em');t.setAttribute('transform',`rotate(${o.rot}) translate(0 -9)`);t.style.stroke='var(--sea)'}
-      if(o.t==='name'&&!o.it)t.style.opacity=.95;
-    }else if(o.t==='reg'){
-      const d=o.k==='d';
-      const t=el('text',{class:'lab '+(d?'script':'serif'),x:0,y:d?6:4,'text-anchor':'middle','font-size':o.size,'pointer-events':'none'},inn);
-      t.textContent=o.label;t.style.opacity=d?.78:.8;t.style.strokeWidth=d?'4px':'3px';
-      if(d)t.setAttribute('letter-spacing','.5');else{t.setAttribute('font-style','italic');t.setAttribute('letter-spacing','.03em')}
-      rec.w=o.label.length*o.size*(d?.46:.5)+8;rec.h=o.size*1.2;LABS.push(rec);
-    }else if(o.t==='av'){
-      const a=P(...o.a),b=P(...o.b);let rot=Math.atan2(b[1]-a[1],b[0]-a[0])*180/Math.PI;if(rot>90||rot<-90)rot+=180;
-      const t=el('text',{class:'lab serif','text-anchor':'middle','font-size':12,'font-style':'italic','letter-spacing':'.05em','pointer-events':'none',transform:`rotate(${rot}) translate(0 -7)`},inn);t.textContent=o.label;t.style.strokeWidth='3px';
-      rec.w=o.label.length*6.6+8;rec.h=14;LABS.push(rec);
-    }else{
-      const sc=o.sc||1;
-      const gg=el('g',{stroke:INK,'stroke-width':1.25,'stroke-linecap':'round','stroke-linejoin':'round',transform:`scale(${sc})`,'pointer-events':'none'},inn);
-      gg.innerHTML=G[o.t];
-      if(o.label){const t=el('text',{class:'lab '+(o.ls2==='it'?'serif':'script'),x:o.ls==='l'?-24:24,y:o.t==='sagrada'?-4:12,'text-anchor':o.ls==='l'?'end':'start','font-size':13,'font-style':'italic','letter-spacing':'.03em','pointer-events':'none'},inn);t.textContent=o.label;
-        rec.lw=o.label.length*7+8}
-      if(o.t!=='hill'&&o.t!=='serpent')OBST.push(rec);
-    }
-    DOM.push(rec);
-  });
+/* ---------------- curve helpers ---------------- */
+function catmull(pts,step=6){
+  const out=[];
+  for(let i=0;i<pts.length-1;i++){
+    const p0=pts[Math.max(i-1,0)],p1=pts[i],p2=pts[i+1],p3=pts[Math.min(i+2,pts.length-1)];
+    const n=Math.max(2,Math.ceil(Math.hypot(p2[0]-p1[0],p2[1]-p1[1])/step));
+    for(let k=0;k<n;k++){const t=k/n,t2=t*t,t3=t2*t;
+      out.push([0,1].map(j=>.5*((2*p1[j])+(-p0[j]+p2[j])*t+(2*p0[j]-5*p1[j]+4*p2[j]-p3[j])*t2+(-p0[j]+3*p1[j]-3*p2[j]+p3[j])*t3)))}
+  }
+  out.push(pts[pts.length-1]);return out;
 }
-build();
+function normals(pts){return pts.map((p,i)=>{const a=pts[Math.max(i-1,0)],b=pts[Math.min(i+1,pts.length-1)],dx=b[0]-a[0],dy=b[1]-a[1],m=Math.hypot(dx,dy)||1;return[-dy/m,dx/m]})}
+function wobble(pts,amp){const N=normals(pts);let s=0;return pts.map((p,i)=>{if(i)s+=Math.hypot(p[0]-pts[i-1][0],p[1]-pts[i-1][1]);
+  const d=amp*(.55*Math.sin(s/23+1.3)+.3*Math.sin(s/9.7+.4)+.15*Math.sin(s/4.1+2.2));return[p[0]+N[i][0]*d,p[1]+N[i][1]*d]})}
+function offset(pts,N,d){return pts.map((p,i)=>[p[0]+N[i][0]*d,p[1]+N[i][1]*d])}
+function inside(pt,poly){let c=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){const a=poly[i],b=poly[j];if((a[1]>pt[1])!==(b[1]>pt[1])&&pt[0]<(b[0]-a[0])*(pt[1]-a[1])/(b[1]-a[1])+a[0])c=!c}return c}
+function distTo(pt,pts){let m=1e9;for(let i=0;i<pts.length;i+=3){const d=Math.hypot(pt[0]-pts[i][0],pt[1]-pts[i][1]);if(d<m)m=d}return m}
 
-/* ---------- layers that fade in and out with zoom ---------- */
-const LAYERS=[...document.querySelectorAll('#layers .lay')].map(e=>{const[a,b]=e.dataset.lod.split(' ').map(Number);return{e,a,b,on:true}});
-const lodNow=(o)=>{const l=o.lod||(o.t==='pin'?[0,9999]:[0,FAR]);return cam.w>=l[0]&&cam.w<=l[1]};
+/* ---------------- draw ---------------- */
+let cur=null,sel=null;const host=$('#chart');
+function draw(){
+  const key=host.clientWidth<760?'tall':'wide';if(key===cur)return;cur=key;seed=7;
+  const S=L[key],{W,H,ui,art}=S;host.innerHTML='';host.dataset.layout=key;
+  const svg=el('svg',{viewBox:`0 0 ${W} ${H}`,role:'img','aria-label':'Hand-drawn map: the airport, downtown Barcelona with the welcome party, hotel and church, and El Convent de Blanes up the coast'},host);
+  const defs=el('defs',{},svg);
+  defs.innerHTML=`
+   <filter id="rough" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".03" numOctaves="2" seed="5" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="${S.rough}" xChannelSelector="R" yChannelSelector="G"/></filter>
+   <filter id="feather" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="${S.fade*.55}"/></filter>
+   <mask id="fadeM" maskUnits="userSpaceOnUse" x="0" y="0" width="${W}" height="${H}"><rect x="${S.fade}" y="${S.fade}" width="${W-2*S.fade}" height="${H-2*S.fade}" fill="#fff" filter="url(#feather)"/></mask>
+   <pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><path d="M0 0V7" stroke="${INK}" stroke-width=".8" opacity=".22"/></pattern>`;
 
-/* ---------- constant-size drawing: position, scale, thin out colliding labels ---------- */
-let moved=false;
-function place(){
-  const W=mapW(),H=mapH(),s=cam.w/W,sc=s*(W<560?.78:1),nw=W<560;
-  const x0=cam.x-cam.w/2,y0=cam.y-s*H/2;
-  const far=cam.w>FAR,key=far?'coast':'bcn',kb=far?1:clamp((cam.w-26)/30,0,1);
-  LAYERS.forEach(l=>{const on=cam.w>=l.a&&cam.w<=l.b;if(l.on!==on){l.on=on;l.e.classList.toggle('off',!on)}});
-  const rects=[],hit=r=>{for(const q of rects)if(r.x<q.x+q.w&&r.x+r.w>q.x&&r.y<q.y+q.h&&r.y+r.h>q.y)return true;return false};
-  const sx=r=>(r.x-x0)/s,sy=r=>(r.y-y0)/s;
-  DOM.forEach(r=>{
-    const o=r.o;let on=lodNow(o)&&!(nw&&o.wide);
-    if(o.t==='name'&&nw&&o.n){const p=P(...o.n);r.x=p[0];r.y=p[1]}else if(o.t==='name'&&o.n){r.x=P(o.lon,o.lat)[0];r.y=P(o.lon,o.lat)[1]}
-    if(o.t==='pin'){
-      const off0=(nw&&o.noff&&o.noff[key])||(o.off&&o.off[key])||[0,0],ox=off0[0]*kb,oy=off0[1]*kb;
-      const sd=(nw&&o.nls&&o.nls[key])||o.ls,sg=sd==='l'?-1:1,tx=sg*(r.R+9),an=sg<0?'end':'start';
-      if(r.sd!==sd){r.sd=sd;[r.t1,r.t2].forEach(n=>{if(n){n.setAttribute('x',tx);n.setAttribute('text-anchor',an)}})}
-      r.inn.style.transform=`translate(${ox}px,${oy}px)`;
-      r.lead.setAttribute('x2',ox);r.lead.setAttribute('y2',oy);const has=Math.hypot(ox,oy)>6;r.lead.style.display=has?'':'none';r.dot.style.display=has?'':'none';
-      r.px=sx(r)+ox*(W<560?.78:1);r.py=sy(r)+oy*(W<560?.78:1);r.sg=sg;
-    }
-    r.g.setAttribute('transform',`translate(${r.x} ${r.y}) scale(${sc})`);
-    r.on=on;
+  const art_=el('g',{mask:'url(#fadeM)'},svg);
+  // sea
+  const coast=wobble(catmull(S.coast,5),3.2);
+  const seaPoly=coast.concat(S.close);
+  const clip=el('clipPath',{id:'seaClip'},defs);el('path',{d:pd(seaPoly)+'Z'},clip);
+  el('path',{d:pd(seaPoly)+'Z',fill:SEA,opacity:.75},art_);
+  // sea side of the coast, for the water-lines
+  let N=normals(coast);const mid=Math.floor(coast.length/2),probe=[coast[mid][0]+N[mid][0]*25,coast[mid][1]+N[mid][1]*25];
+  if(!inside(probe,seaPoly))N=N.map(n=>[-n[0],-n[1]]);
+  const ink=el('g',{filter:'url(#rough)',stroke:INK,'stroke-linecap':'round','stroke-linejoin':'round',fill:'none'},art_);
+  const water=el('g',{'clip-path':'url(#seaClip)'},ink);
+  [[9,1,.5,''],[19,1,.36,'10 6'],[31,1,.26,'2 7'],[46,.9,.16,'1 9']].forEach(([d,w,o,da])=>el('path',{d:pd(offset(coast,N,d*ui)),'stroke-width':w*ui,opacity:o,'stroke-dasharray':da},water));
+  // little waves
+  let wv='';for(let y=60;y<H;y+=78*ui)for(let x=60+((y/78)%2)*60;x<W;x+=140*ui){
+    const p=[x+(rnd()-.5)*40*ui,y+(rnd()-.5)*20*ui];if(!inside(p,seaPoly)||distTo(p,coast)<70*ui)continue;
+    const w=(10+rnd()*5)*ui;wv+=`M${f(p[0]-w)} ${f(p[1])}q${f(w*.5)} ${f(-w*.55)} ${f(w)} 0t${f(w)} 0`;}
+  el('path',{d:wv,'stroke-width':1.1*ui,opacity:.45},ink);
+  // the coastline itself, a heavy and a light pass
+  const shade=el('g',{opacity:.12},art_);el('path',{d:pd(offset(coast,N,-7*ui)),stroke:'#B98A5E','stroke-width':16*ui,fill:'none'},shade);
+  el('path',{d:pd(coast),'stroke-width':3*ui},ink);
+  el('path',{d:pd(offset(coast,N,-3.5*ui)),'stroke-width':.8*ui,opacity:.45},ink);
+
+  const put=(g,x,y,s=1,p=ink,extra={})=>{const e=el('g',Object.assign({transform:`translate(${f(x)} ${f(y)}) scale(${f(s*100)/100})`,'stroke-width':1.75*ui/s},extra),p);e.innerHTML=G[g];return e};
+  const text=(t,x,y,size,cls,p,a={})=>{const e=el('text',Object.assign({x:f(x),y:f(y),'font-size':f(size),class:'lab '+cls},a),p);e.textContent=t;return e};
+  const words=el('g',{},art_);
+
+  // hinterland: hills, Tibidabo, Montjuïc, pines
+
+  // roads, drawn as dotted ink
+  const roadA=catmull(S.roadA,6),roadB=catmull(S.roadB,6);
+  el('path',{d:pd(roadA),'stroke-width':2.2*ui,'stroke-dasharray':`.1 ${8*ui}`},ink);
+  el('path',{d:pd(roadB),'stroke-width':2.2*ui,'stroke-dasharray':`.1 ${8*ui}`},ink);
+  const rp=el('path',{id:'rB',d:pd(roadB),fill:'none'},defs),ra=el('path',{id:'rA',d:pd(key==='tall'?roadA.slice().reverse():roadA),fill:'none'},defs);
+  const tB=el('text',{class:'lab serif it','font-size':f(16*ui),dy:f(-10*ui)},words);const tp=el('textPath',{href:'#rB',startOffset:'8%'},tB);tp.textContent='about 70 km up the coast';
+  const tA=el('text',{class:'lab serif it','font-size':f(16*ui),dy:f(-10*ui)},words);const ta=el('textPath',{href:'#rA',startOffset:(S.roadA_lab*100)+'%'},tA);ta.textContent='about 25 min by car';
+
+  // the airport: one small runway under its seal
+  (()=>{const [x,y]=S.airport,g=el('g',{transform:`translate(${x} ${y}) rotate(${S.airAng}) scale(${art*.55})`,'stroke-width':1.6*ui/(art*.55)},ink);
+    g.innerHTML=`<path d="M-80 -6H80V6H-80Z" fill="${PAPER}"/><path d="M-70 0H70" stroke-dasharray="6 7" opacity=".7"/>`;})();
+
+  // Blanes: the town, Sa Palomera, the convent with its cypresses
+  const [cx,cy]=S.convent;
+  const conv=put('convent',cx,cy,1.25*art);conv.classList.add('bld');conv.dataset.id='wedding';
+  text('Blanes',S.blanesLab[0],S.blanesLab[1],34*ui,'script',words,{'text-anchor':'middle'});
+
+  // the sea's furniture
+  if(S.bcn)text('Barcelona',S.bcn[0],S.bcn[1],60*ui,'script',words,{'text-anchor':'end'});
+
+  /* ---------- downtown, blown up ---------- */
+  const a=-18*Math.PI/180,ca=Math.cos(a),sa=Math.sin(a),ds=S.ds,[dx0,dy0]=S.dc;
+  const R=(u,v)=>[dx0+(u*ca-v*sa)*ds,dy0+(u*sa+v*ca)*ds];
+  const down=el('g',{},ink);
+  // the three streets, as double lines with trees
+  const street=(pts,w,id,trees)=>{const s=catmull(pts.map(p=>R(...p)),6),n=normals(s);
+    el('path',{d:pd(s),stroke:PAPER,'stroke-width':w*2*ds},down);
+    el('path',{d:pd(offset(s,n,w*ds)),'stroke-width':1.7*ui},down);el('path',{d:pd(offset(s,n,-w*ds)),'stroke-width':1.7*ui},down);
+    if(trees){const r=2.3*ui;let t='';for(let i=3;i<s.length-2;i+=3){const p=s[i];t+=`M${f(p[0]-r)} ${f(p[1])}a${f(r)} ${f(r)} 0 1 0 ${f(2*r)} 0a${f(r)} ${f(r)} 0 1 0 ${f(-2*r)} 0`}el('path',{d:t,'stroke-width':ui,opacity:.6},down)}
+    el('path',{id,d:pd(s),fill:'none',stroke:'none'},defs);return s};
+  street([[-315,0],[-150,0],[150,0],[315,0]],9,'sGV',true);
+  street([[-215,S.pgTop],[-215,(S.pgTop-40)/2],[-215,40]],8,'sPG',true);
+  street([[-223,108],[-226,200],[-205,290],[-178,365]],7,'sRB',true);
+  // Plaça de Catalunya
+  const pc=R(-217,74);el('circle',{cx:f(pc[0]),cy:f(pc[1]),r:f(30*ds),fill:PAPER,'stroke-width':1.7*ui},down);el('circle',{cx:f(pc[0]),cy:f(pc[1]),r:f(13*ds),'stroke-width':ui,opacity:.6},down);
+  // street names, lettered along the streets
+  const sname=(id,t,off,size,dy)=>{const e=el('text',{class:'lab script st','font-size':f(size*ui),dy:f(dy*ui)},words);el('textPath',{href:'#'+id,startOffset:off},e).textContent=t};
+  sname('sGV','Gran Via',S.gvOff,26,S.gvDy||-15);sname('sPG',S.pgName,'3%',23,-14);sname('sRB','La Rambla','34%',23,-13);
+  text('Pl. Catalunya',pc[0]-38*ds,pc[1]+12*ui,14*ui,'serif it',words,{'text-anchor':'end'});
+  // venues and the Sagrada Família, drawn upright
+  const B=1.35*ui*(S.B||1);
+  const sg=R(...S.sag);
+  const gr=el('g',{transform:`translate(${f(sg[0])} ${f(sg[1])})`,'stroke-width':1.4*ui},down);
+  gr.innerHTML=`<path d="M${-58*B} 1Q0 ${4*B} ${58*B} 1" stroke-width="${1.6*ui}"/><path d="M${-50*B} ${5*B}L${-44*B} ${9*B}M${-34*B} ${6*B}L${-28*B} ${10*B}M${-18*B} ${6*B}L${-12*B} ${10*B}M${12*B} ${6*B}L${18*B} ${10*B}M${28*B} ${6*B}L${34*B} ${10*B}M${44*B} ${5*B}L${50*B} ${9*B}" opacity=".55"/>`;
+  put('sagrada',sg[0],sg[1],1.15*B);text('Sagrada Família',sg[0],sg[1]+26*ui,15*ui,'serif it',words,{'text-anchor':'middle'});
+  const V={welcome:{at:R(-45,-35),g:'cotton',h:62},bonay:{at:R(165,-35),g:'bonay',h:64},church:{at:R(25,-175),g:'church',h:84}};
+  for(const id in V){const o=V[id];const b=put(o.g,o.at[0],o.at[1],B);b.classList.add('bld');b.dataset.id=id;}
+  // walking routes between the three
+  const walk=(a,b,bend,lab,lp)=>{const m=[(a[0]+b[0])/2+bend[0]*ui,(a[1]+b[1])/2+bend[1]*ui];
+    el('path',{d:`M${f(a[0])} ${f(a[1])}Q${f(m[0])} ${f(m[1])} ${f(b[0])} ${f(b[1])}`,'stroke-width':2*ui,'stroke-dasharray':`.1 ${6*ui}`,opacity:.9},down);
+    const tx=.25*a[0]+.5*m[0]+.25*b[0],ty=.25*a[1]+.5*m[1]+.25*b[1],bl=Math.hypot(...bend)||1;
+    text(lab,tx+bend[0]/bl*20*ui,ty+bend[1]/bl*20*ui+5*ui,15*ui,'serif it walk',words,{'text-anchor':'middle'})};
+  const wd=V.welcome.at,bd=V.bonay.at,cd=V.church.at;
+  walk([wd[0]+14*B,wd[1]+3*ui],[bd[0]-12*B,bd[1]+3*ui],[0,30],'6 min walk',[0,20]);
+  walk([wd[0]-24*B,wd[1]-20*B],[cd[0]-30*B,cd[1]-6*B],[-30,6],'5 min',[0,0]);
+  walk([cd[0]+22*B,cd[1]-24*B],[bd[0]-20*B,bd[1]-48*B],[10,-26],'5 min',[0,0]);
+
+  /* ---------- seals ---------- */
+  const R0=16*ui*1.3,seals=el('g',{},svg);
+  const PINS=[
+    {id:'airport',g:'air',glyph:'plane',at:[S.airport[0],S.airport[1]-40*art],label:'The Airport',sub:''},
+    {id:'welcome',g:'event',glyph:'glass',at:[wd[0],wd[1]-(V.welcome.h*B)-R0-6],label:'Welcome Party',sub:'Sept 1'},
+    {id:'bonay',g:'hotel',glyph:'hotel',at:[bd[0],bd[1]-(V.bonay.h*B)-R0-6],label:'Casa Bonay',sub:''},
+    {id:'church',g:'event',glyph:'church',at:[cd[0]+13*B,cd[1]-(V.church.h*B)-R0-6],label:'Our Church',sub:''},
+    {id:'wedding',g:'event',glyph:'rings',at:[cx-12*art,cy-(62*1.25*art)-R0-4],label:'The Wedding',sub:'Sept 3'}
+  ];
+  PINS.forEach(o=>{
+    const ev=o.g==='event',g=el('g',{class:'pin','data-id':o.id,tabindex:0,role:'button','aria-label':o.label,transform:`translate(${f(o.at[0])} ${f(o.at[1])})`},seals);
+    const k=R0/16,inn=el('g',{transform:`scale(${f(k*100)/100})`},g);
+    el('circle',{r:24,fill:'transparent'},inn);
+    if(ev)el('circle',{class:'ring',r:17,fill:'none',stroke:INK,'stroke-width':1.3},inn);
+    el('circle',{class:'halo',r:22,fill:'none',stroke:INK,'stroke-width':1,'stroke-dasharray':'3 3'},inn);
+    const s=el('g',{class:'seal'},inn);
+    if(ev){el('path',{d:SEAL,fill:INK,stroke:INK,'stroke-width':.6},s);el('circle',{r:12,fill:'none',stroke:PAPER,'stroke-width':.8,opacity:.7},s);
+      el('g',{stroke:PAPER,'stroke-width':1.5,'stroke-linecap':'round','stroke-linejoin':'round'},s).innerHTML=PINGLYPH[o.glyph]}
+    else{el('circle',{r:14,fill:PAPER,stroke:INK,'stroke-width':1.7},s);el('circle',{r:10.7,fill:'none',stroke:INK,'stroke-width':.7,opacity:.55},s);
+      el('g',{stroke:INK,'stroke-width':1.4,'stroke-linecap':'round','stroke-linejoin':'round',transform:'scale(.8)'},s).innerHTML=PINGLYPH[o.glyph]}
+    const sd=S.sides[o.id],tx=sd*(R0+10),an=sd<0?'end':'start';
+    text(o.label,tx,(o.sub?-2:8)*ui,28*ui,'script',g,{'text-anchor':an});
+    if(o.sub)text(o.sub,tx,17*ui,14*ui,'serif sub',g,{'text-anchor':an,'letter-spacing':f(.6*ui)});
+    const open=()=>show(o.id);g.addEventListener('click',open);
+    g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open()}});
   });
-  // obstacles first: pins, then landmarks
-  const k=nw?.78:1;
-  PINS.forEach(r=>{if(!r.on||r.g.classList.contains('hide'))return;
-    rects.push({x:r.px-26*k,y:r.py-26*k,w:52*k,h:52*k});
-    const lw=(r.o.label.length*10+14)*k;rects.push({x:r.sg<0?r.px-(r.R+9)*k-lw:r.px+(r.R+9)*k,y:r.py-14*k,w:lw,h:34*k})});
-  OBST.forEach(r=>{if(!r.on)return;const px=sx(r),py=sy(r);rects.push({x:px-22*k,y:py-30*k,w:44*k,h:42*k});
-    if(r.lw)rects.push({x:r.o.ls==='l'?px-24*k-r.lw*k:px+24*k,y:py-4*k,w:r.lw*k,h:20*k})});
-  // labels in priority order (streets, districts, neighbourhoods; big first)
-  const order=LABS.slice().sort((a,b)=>(a.o.t==='av'?0:1)-(b.o.t==='av'?0:1));
-  order.forEach(r=>{
-    let vis=r.on;
-    if(vis){const px=sx(r),py=sy(r);
-      if(px<-80||px>W+80||py<-30||py>H+30)vis=false;
-      else{const q={x:px-r.w*k/2,y:py-r.h*k*.6,w:r.w*k,h:r.h*k};if(hit(q))vis=false;else rects.push(q)}}
-    if(r.vis!==vis){r.vis=vis;r.g.classList.toggle('off',!vis)}
-  });
-  DOM.forEach(r=>{if(r.o.t==='reg'||r.o.t==='av')return;if(r.off!==!r.on){r.off=!r.on;r.g.classList.toggle('off',!r.on)}});
-  scaleBar(W);edges(W,H,s);insetState();segState();
-}
-function scaleBar(W){
-  const sb=$('#scale'),pxPerKm=W/cam.w/KM,opts=[.1,.2,.5,1,2,5,10,20,50];
-  let km=opts[0];for(const o of opts){if(o*pxPerKm<=120)km=o}
-  const L=km*pxPerKm,h=7;if(sb.dataset.k===String(km+'|'+Math.round(L)))return;sb.dataset.k=km+'|'+Math.round(L);sb.setAttribute('width',L+34);
-  sb.innerHTML=`<g stroke="#5F1D08" stroke-width="1.1"><rect x="2" y="12" width="${L/2}" height="${h}" fill="#5F1D08"/><rect x="${2+L/2}" y="12" width="${L/2}" height="${h}" fill="#F8F2E6"/></g>
-  <text x="2" y="9">0</text><text x="${2+L}" y="9" text-anchor="middle">${km} km</text>`;
+  svg.querySelectorAll('.bld').forEach(b=>{b.style.cursor='pointer';b.addEventListener('click',()=>show(b.dataset.id))});
+
+  if(sel)mark(sel);
 }
 
-/* ---------- arrows for pins that are off the page ---------- */
-const edgeEl=$('#edges'),ARR=['→','↘','↓','↙','←','↖','↑','↗'];
-PINS.forEach(r=>{
-  const b=document.createElement('button');b.className='edge gone';b.type='button';r.chip=b;
-  b.innerHTML=`<i></i><span class="serif"></span>`;
-  b.onclick=e=>{e.stopPropagation();if(r.merged)fly('bcn');else show(r.o.id,true)};
-  ['pointerdown','pointerup'].forEach(ev=>b.addEventListener(ev,e=>e.stopPropagation()));
-  edgeEl.appendChild(b);
-});
-let insetOn=true;
-function edges(W,H,s){
-  const x0=cam.x-cam.w/2,y0=cam.y-s*H/2,st={};
-  PINS.forEach(r=>{
-    const x=(r.x-x0)/s,y=(r.y-y0)/s,m=10;
-    st[r.o.id]={x,y,out:x<m||x>W-m||y<m||y>H-m,hidden:r.g.classList.contains('hide')||(r.o.id==='wedding'&&insetOn)};
-  });
-  // both Barcelona seals off the page: one "Barcelona" arrow instead of two
-  const both=st.welcome.out&&st.bonay.out&&st.church.out&&!st.welcome.hidden&&!st.bonay.hidden&&!st.church.hidden;
-  const shown=[];
-  PINS.forEach(r=>{
-    const q=st[r.o.id];let vis=q.out&&!q.hidden,merged=false;
-    if(both&&(r.o.id==='welcome'||r.o.id==='church'))vis=false;
-    if(both&&r.o.id==='bonay')merged=true;
-    r.chip.classList.toggle('gone',!vis);r.merged=merged;
-    if(!vis)return;
-    const dx=q.x-W/2,dy=q.y-H/2,t=Math.min((W/2-92)/Math.abs(dx||1e-6),(H/2-30)/Math.abs(dy||1e-6));
-    const ang=Math.atan2(dy,dx),idx=(Math.round(ang/(Math.PI/4))+8)%8,km=Math.hypot(r.x-cam.x,r.y-cam.y)*KM;
-    r.chip.firstChild.textContent=ARR[idx];
-    r.chip.lastChild.textContent=`${merged?'Barcelona':r.o.short} · ${km>=10?Math.round(km):km.toFixed(1)} km`;
-    shown.push({r,cx:W/2+dx*t,cy:H/2+dy*t,w:r.chip.offsetWidth||130});
-  });
-  const ib=$('#inset'),iw=insetOn?ib.offsetWidth+34:0,ih=insetOn?ib.offsetHeight+34:0;
-  shown.forEach(c=>{if(insetOn&&c.cy>H-ih-14&&c.cx-c.w/2<iw)c.cx=iw+c.w/2+6});
-  shown.sort((a,b)=>a.cy-b.cy);
-  shown.forEach((c,i)=>{for(let j=0;j<i;j++){const d=shown[j];if(Math.abs(c.cx-d.cx)<(c.w+d.w)/2&&Math.abs(c.cy-d.cy)<30)c.cy=d.cy+(c.cy>H/2?-32:32)}});
-  shown.forEach(c=>{c.r.chip.style.left=c.cx+'px';c.r.chip.style.top=c.cy+'px'});
+/* ---------------- the card ---------------- */
+const card=$('#card');
+function mark(id){host.querySelectorAll('.pin').forEach(p=>p.classList.toggle('sel',p.dataset.id===id))}
+function show(id){
+  const o=INFO[id];if(!o)return;sel=id;mark(id);
+  card.innerHTML=`<button class="x" aria-label="Close">×</button><div class="k">${o.k}</div><div class="t">${o.n}</div><p>${o.p}</p><a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(o.q)}" target="_blank" rel="noopener">Directions ↗</a>`;
+  card.classList.add('on');card.querySelector('.x').onclick=()=>{card.classList.remove('on');sel=null;mark(null)};
+  if(cur==='tall')card.scrollIntoView({behavior:'smooth',block:'nearest'});
 }
-
-/* ---------- the Blanes inset ---------- */
-(()=>{
-  const ig=$('#iitems'),u=.34;
-  [[2.718,41.664],[2.745,41.693,1.15],[2.778,41.706],[2.812,41.719,1.1],[2.700,41.695]].forEach(([lo,la,s])=>{
-    const [x,y]=P(lo,la),g=el('g',{transform:`translate(${x} ${y}) scale(${u*(s||1)*.8})`,stroke:INK,'stroke-width':1.3,'stroke-linecap':'round','stroke-linejoin':'round'},ig);g.innerHTML=G.hill});
-  const [x,y]=P(2.802586,41.674901),g=el('g',{transform:`translate(${x} ${y}) scale(${u})`},ig);
-  el('path',{d:SEAL,fill:INK,stroke:INK,'stroke-width':.6,'stroke-linejoin':'round'},g);
-  const gg=el('g',{stroke:PAPER,'stroke-width':1.6,'stroke-linecap':'round'},g);gg.innerHTML=glyphPin.rings;
-  const t=el('text',{class:'lab script',x:x-7.5,y:y+1.8,'text-anchor':'end','font-size':7.6},ig);t.textContent='The Wedding';t.style.strokeWidth='2px';
-  const iv=$('#isvg'),[bx,by]=BLA;iv.setAttribute('viewBox',`${P(2.7930,41.6745)[0]-50} ${by-37.5} 100 75`);
+draw();addEventListener('resize',draw);
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{});
+const deep=()=>{const h=location.hash.slice(1);if(INFO[h])show(h)};deep();addEventListener('hashchange',deep);
+window.__map={show,draw};
 })();
-function insetState(){
-  const d=Math.hypot(cam.x-BLA[0],cam.y-BLA[1]);
-  const on=cam.w<=FAR&&d>cam.w*.9;
-  if(on!==insetOn){insetOn=on;$('#inset').classList.toggle('gone',!on)}
-}
-$('#inset').onclick=()=>{show('wedding')};
-['pointerdown'].forEach(ev=>$('#inset').addEventListener(ev,e=>e.stopPropagation()));
-
-/* ---------- card ---------- */
-function show(id,go){
-  const o=INFO[id];if(!o)return;
-  $('#card').innerHTML=`<div class="k">${o.k}</div><div class="t">${o.n}</div><p>${o.p}</p><a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(o.q)}" target="_blank" rel="noopener">Directions ↗</a>`;
-  PINS.forEach(r=>r.g.classList.toggle('sel',r.o.id===id));
-  const r=PINS.find(r=>r.o.id===id),W=mapW(),H=mapH(),s=cam.w/W;
-  const px=(r.x-(cam.x-cam.w/2))/s,py=(r.y-(cam.y-s*H/2))/s,vis=px>60&&px<W-60&&py>60&&py<H-60;
-  if(!vis||go){
-    if(id==='wedding')fly('bla');
-    else flyTo({x:r.x,y:r.y,w:clamp(cam.w>FAR?100:cam.w,40,110)});
-  }
-}
-let segCur='';
-function segState(){
-  const d=Math.hypot(cam.x-BLA[0],cam.y-BLA[1]);
-  const v=cam.w>FAR*1.3?'coast':(d<cam.w*.8&&cam.w<=200)?'bla':cam.w<=FAR?'bcn':'';
-  if(v!==segCur){segCur=v;[...$('#seg').children].forEach(c=>c.setAttribute('aria-pressed',c.dataset.v===v))}
-}
-$('#seg').onclick=e=>{const b=e.target.closest('button');if(!b)return;fly(b.dataset.v)};
-$('#chips').onclick=e=>{const b=e.target.closest('button');if(!b)return;const on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',on);
-  PINS.forEach(r=>{if(r.o.g===b.dataset.g)r.g.classList.toggle('hide',!on)});place()};
-
-/* ---------- drag, pinch, wheel ---------- */
-const ptr=new Map();let d0=null;
-mapEl.addEventListener('pointerdown',e=>{
-  if(e.target.closest('.zoom,.inset,.edge'))return;
-  ptr.set(e.pointerId,{x:e.clientX,y:e.clientY});moved=false;cancelAnimationFrame(raf);
-  const r=mapEl.getBoundingClientRect();
-  if(ptr.size===1)d0={x:e.clientX,y:e.clientY,cx:cam.x,cy:cam.y};
-  else if(ptr.size===2){const[a,b]=[...ptr.values()];d0={dist:Math.hypot(a.x-b.x,a.y-b.y),w:cam.w,mx:(a.x+b.x)/2-r.left,my:(a.y+b.y)/2-r.top}}
-});
-mapEl.addEventListener('pointermove',e=>{
-  if(!ptr.has(e.pointerId))return;ptr.set(e.pointerId,{x:e.clientX,y:e.clientY});
-  const W=mapW(),r=mapEl.getBoundingClientRect();
-  if(ptr.size===1&&d0&&d0.cx!==undefined){
-    const dx=e.clientX-d0.x,dy=e.clientY-d0.y;
-    if(!moved&&Math.hypot(dx,dy)>5){moved=true;mapEl.classList.add('drag');try{mapEl.setPointerCapture(e.pointerId)}catch(_){}}
-    if(moved){const s=cam.w/W;setCam({x:d0.cx-dx*s,y:d0.cy-dy*s,w:cam.w})}
-  }else if(ptr.size===2&&d0&&d0.dist){
-    moved=true;const[a,b]=[...ptr.values()],dist=Math.hypot(a.x-b.x,a.y-b.y),f=d0.dist/dist;
-    const w2=clamp(d0.w*f,MINW,MAXW),mx=(a.x+b.x)/2-r.left,my=(a.y+b.y)/2-r.top,H=mapH();
-    // zoom about the pinch centre, and follow it as the fingers drift
-    const s0=cam.w/W,wx=cam.x+(d0.mx-W/2)*s0,wy=cam.y+(d0.my-H/2)*s0;
-    setCam({x:wx-(mx-W/2)*w2/W,y:wy-(my-H/2)*w2/W,w:w2});
-  }
-});
-const up=e=>{ptr.delete(e.pointerId);mapEl.classList.remove('drag');
-  if(ptr.size===1){const v=[...ptr.values()][0];d0={x:v.x,y:v.y,cx:cam.x,cy:cam.y}}else if(ptr.size===0){d0=null;setTimeout(()=>moved=false,0)}};
-mapEl.addEventListener('pointerup',up);mapEl.addEventListener('pointercancel',up);
-mapEl.addEventListener('wheel',e=>{e.preventDefault();const r=mapEl.getBoundingClientRect();cancelAnimationFrame(raf);
-  zoomAt(e.clientX-r.left,e.clientY-r.top,Math.exp(e.deltaY*(e.ctrlKey?.01:.0016)))},{passive:false});
-$('#zin').onclick=()=>flyTo({x:cam.x,y:cam.y,w:cam.w/1.8});
-$('#zout').onclick=()=>flyTo({x:cam.x,y:cam.y,w:cam.w*1.8});
-['pointerdown'].forEach(ev=>$('.zoom').addEventListener(ev,e=>e.stopPropagation()));
-
-setCam(target('bcn'));
-addEventListener('resize',()=>setCam({x:cam.x,y:cam.y,w:cam.w}));
-if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>place());
-/* deep links: /map/#welcome  /map/#wedding  /map/#bonay  /map/#airport */
-const deep=()=>{const h=location.hash.slice(1);if(INFO[h])show(h)};
-setTimeout(deep,50);addEventListener('hashchange',deep);
