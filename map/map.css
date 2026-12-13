@@ -1,3 +1,6 @@
+:where(.map button){font:inherit;color:inherit;cursor:pointer}
+
+
 :root{--primary:#5F1D08;--cream:#F3ECE1;--ink:#1C1108;--land:#F8F2E6;--sea:#E8DAC3;--line:#5F1D08;--card:#FBF7EF}
 .bar{display:flex;flex-wrap:wrap;gap:10px 22px;justify-content:center;margin-bottom:16px}
 .seg,.chips{display:flex;gap:7px;flex-wrap:wrap;justify-content:center}
@@ -7,7 +10,8 @@
 .seg button[aria-pressed=true],.chips button[aria-pressed=true]{opacity:1;background:var(--primary);color:var(--cream)}
 
 /* ---------- the chart ---------- */
-.map{position:relative;aspect-ratio:4/3;background:var(--sea);overflow:hidden;box-shadow:0 1px 0 rgba(95,29,8,.25),0 18px 40px -22px rgba(28,17,8,.55);touch-action:pan-y}
+.map{position:relative;aspect-ratio:4/3;background:var(--sea);overflow:hidden;box-shadow:0 1px 0 rgba(95,29,8,.25),0 18px 40px -22px rgba(28,17,8,.55);touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+.map.drag{cursor:grabbing}
 @media(max-width:640px){.map{aspect-ratio:4/5}}
 #svg{position:absolute;inset:0;width:100%;height:100%;display:block}
 .ns{vector-effect:non-scaling-stroke}
@@ -19,16 +23,36 @@
 .cn{position:absolute;width:34px;height:34px;pointer-events:none}
 .cn.tl{left:2px;top:2px}.cn.tr{right:2px;top:2px;transform:scaleX(-1)}.cn.bl{left:2px;bottom:2px;transform:scaleY(-1)}.cn.br{right:2px;bottom:2px;transform:scale(-1,-1)}
 .ribbon{position:absolute;left:16px;top:16px;pointer-events:none;width:min(260px,52%)}
-.compass{position:absolute;right:18px;bottom:16px;width:clamp(70px,13vw,104px);pointer-events:none}
-.scale{position:absolute;left:20px;bottom:18px;pointer-events:none}
+.compass{position:absolute;right:18px;bottom:16px;width:clamp(64px,11vw,92px);pointer-events:none}
+.scale{position:absolute;right:128px;bottom:18px;pointer-events:none}
 .scale text{font-family:'Konstytucyja',serif;font-size:11px;fill:var(--primary);letter-spacing:.06em}
-@media(max-width:640px){.scale{left:auto;right:24px;top:30px;bottom:auto}}
+@media(max-width:640px){.scale{right:96px;bottom:18px}}
+
+/* zoom buttons */
+.zoom{position:absolute;right:18px;top:18px;display:flex;flex-direction:column;gap:6px;z-index:3}
+.zoom button{width:34px;height:34px;border-radius:50%;border:1px solid var(--primary);background:var(--land);font-size:19px;line-height:1;display:grid;place-items:center;box-shadow:0 2px 6px -2px rgba(28,17,8,.45);transition:.2s}
+.zoom button:hover{background:var(--primary);color:var(--cream)}
+.zoom svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round}
+
+/* the Blanes inset: like Alaska and Hawaii on a map of the US */
+.inset{position:absolute;left:20px;bottom:20px;width:196px;height:147px;z-index:2;border:0;padding:0;background:var(--sea);cursor:pointer;box-shadow:0 0 0 1.5px var(--primary),0 0 0 4px var(--land),0 0 0 5px var(--primary),0 8px 18px -6px rgba(28,17,8,.5);transition:opacity .5s,transform .3s}
+.inset:hover{transform:translateY(-2px)}
+.inset.gone{opacity:0;pointer-events:none}
+.inset svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.inset .cap{position:absolute;left:0;right:0;bottom:0;text-align:center;font-family:'Konstytucyja',Georgia,serif;font-style:italic;letter-spacing:.02em;font-size:12px;line-height:1.1;padding:4px 4px 5px;background:rgba(248,242,230,.94);border-top:1px solid var(--primary);color:var(--primary)}
+@media(max-width:640px){.inset{width:118px;height:98px;left:14px;bottom:16px}.inset .cap{font-size:9.5px;padding:3px 2px 3px}}
+
+/* edge arrows for pins that are off the screen */
+.edge{position:absolute;z-index:2;transform:translate(-50%,-50%);display:flex;align-items:center;gap:6px;white-space:nowrap;background:var(--land);border:1px solid var(--primary);border-radius:999px;padding:4px 11px 4px 8px;font-size:12px;letter-spacing:.05em;box-shadow:0 2px 6px -2px rgba(28,17,8,.45);transition:opacity .3s,background .2s}
+.edge:hover{background:var(--primary);color:var(--cream)}
+.edge i{font-style:normal;display:inline-block;font-size:15px;line-height:1}
+.edge.gone{opacity:0;pointer-events:none}
 
 /* items drawn at a constant on-screen size */
-.it{transition:opacity .55s}
-.it.off{opacity:0;pointer-events:none}
+.it{transition:opacity .45s}
+.it.off,.it.cull{opacity:0;pointer-events:none}
 .it.hide{display:none}
-.in{transition:transform .9s cubic-bezier(.65,0,.35,1)}
+.in{transition:transform .5s cubic-bezier(.65,0,.35,1)}
 .lab{fill:var(--primary);paint-order:stroke;stroke:var(--land);stroke-width:4px;stroke-linejoin:round}
 .lab.sea{stroke:var(--sea)}
 .script{font-family:'Freebooter Script','Brush Script MT',cursive;word-spacing:.32em}
@@ -40,8 +64,7 @@
 .pin:hover .halo,.pin:focus-visible .halo,.pin.sel .halo{opacity:1}
 .ring{transform-box:fill-box;transform-origin:center;animation:pulse 3s ease-out infinite}
 @keyframes pulse{0%{transform:scale(.85);opacity:.55}100%{transform:scale(1.9);opacity:0}}
-.wv{opacity:0;transition:opacity .6s}.wv.on{opacity:1}
-
+.lay{transition:opacity .5s}.lay.off{opacity:0}
 .card{position:relative;margin:16px auto 0;border:1px solid rgba(95,29,8,.5);background:var(--card);padding:22px 24px 20px;text-align:left;min-height:128px}
 .card::before{content:'';position:absolute;inset:4px;border:1px solid rgba(95,29,8,.22);pointer-events:none}
 .card .k{font-family:'Freebooter Script','Brush Script MT',cursive;font-size:21px;opacity:.85}
