@@ -46,7 +46,14 @@ button,input,select,textarea{font:inherit}
 .photos{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:22px}
 .photos .photo{margin:0}
 .photos .photo img{aspect-ratio:1/1}
-@media (max-width:560px){.photos{gap:8px}.photo{padding:5px}}
+.photo.plate img{aspect-ratio:auto;filter:sepia(.35) contrast(1.05);mix-blend-mode:multiply}
+.photo.plate{background:#F6F0E4}
+.photo.plate figcaption{font-size:14.5px;font-style:italic;line-height:1.45;padding:10px 4px 2px;text-align:center;opacity:.85}
+.photo.plate .src{display:block;font-style:normal;font-size:12.5px;letter-spacing:.08em;text-transform:uppercase;opacity:.65;margin-top:3px}
+.photo.plate .src i{text-transform:none;letter-spacing:0;font-size:14px}
+.events .plate,#mass .plate{max-width:420px;margin-left:auto;margin-right:auto}
+.photos.plates{align-items:start}
+@media (max-width:560px){.photos{gap:8px}.photo{padding:5px}.photos.plates{grid-template-columns:1fr}}
 
 .cities{list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:6px 28px;margin:14px 0 18px;font-size:18px}
 .cities li{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid rgba(95,29,8,.15);padding:6px 0}
