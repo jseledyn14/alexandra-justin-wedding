@@ -4,8 +4,8 @@
 #chart .lab{fill:#5F1D08;paint-order:stroke;stroke:#F2ECE2;stroke-width:4px;stroke-linejoin:round}
 #chart[data-layout=tall] .lab{stroke-width:6px}
 #chart .lab.sea{stroke:#E9DCC6}
-#chart .script{font-family:'Freebooter Script','Brush Script MT',cursive;word-spacing:.3em}
-#chart .serif{font-family:'Konstytucyja',Georgia,serif;word-spacing:.25em}
+#chart .script{font-family:'Lily of Sorrows Smudgy','Lily of Sorrows',cursive;word-spacing:.3em}
+#chart .serif{font-family:'EB Garamond','Konstytucyja',Georgia,serif;word-spacing:.25em}
 #chart .it{font-style:italic}
 #chart .st{opacity:.95}
 #chart .walk{opacity:.85}
@@ -25,7 +25,7 @@
 .mcard::before{content:'';position:absolute;inset:4px;border:1px solid rgba(95,29,8,.22);pointer-events:none}
 .mcard .x{position:absolute;right:10px;top:6px;background:none;border:0;font-size:22px;line-height:1;color:inherit;cursor:pointer;opacity:.6;z-index:1}
 .mcard .x:hover{opacity:1}
-.mcard .k{font-family:'Freebooter Script','Brush Script MT',cursive;font-size:21px;opacity:.85}
+.mcard .k{font-family:'Lily of Sorrows','Freebooter Script',cursive;font-size:21px;opacity:.85}
 .mcard .t{font-family:'Rothenburg Decorative',Georgia,serif;font-size:26px;text-transform:lowercase;line-height:1.15}
 .mcard p{font-size:15px;line-height:1.6;margin:8px 0 14px;opacity:.9}
 .mcard a{display:inline-block;font-size:12.5px;letter-spacing:.09em;color:inherit;border:1px solid rgba(95,29,8,.55);border-radius:999px;padding:6px 16px;text-decoration:none;transition:.25s}
