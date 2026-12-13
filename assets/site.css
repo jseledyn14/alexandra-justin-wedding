@@ -410,3 +410,11 @@ body.chapter::after{content:'';position:fixed;inset:0;z-index:-2;background:radi
 .thumbs a.sm,.thumbs li:nth-child(odd) a.sm,.thumbs li:nth-child(even) a.sm{font-size:clamp(15px,1.1vw,18px);letter-spacing:-.04em}
 .thumbs li:nth-child(n) a.active,.thumbs li:nth-child(n) a.active:hover{background:var(--oxblood);color:#F8EBD6;border-color:var(--oxblood);box-shadow:0 10px 20px -8px rgba(10,20,18,.7)}
 @media (min-width:1101px){.thumbs li:nth-child(n) a.active{transform:translateX(-10px)}}
+
+/* tabs carry the full section names, same as the contents page */
+@media (min-width:1101px){
+  .deck .app-main{padding-right:clamp(230px,19vw,300px)}
+  .thumbs{width:clamp(180px,14vw,214px)}
+  .thumbs a,.thumbs li:nth-child(odd) a,.thumbs li:nth-child(even) a{font-size:clamp(18px,1.45vw,23px);white-space:nowrap;padding:11px 10px 8px}
+}
+.thumbs a.sm,.thumbs li:nth-child(odd) a.sm,.thumbs li:nth-child(even) a.sm{font-size:clamp(15px,1.1vw,18px)}

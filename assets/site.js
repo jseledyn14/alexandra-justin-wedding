@@ -22,13 +22,22 @@ const ROMAN = ['I','II','III','IV','V','VI','VII','VIII','IX','X'];
   const small = matchMedia('(max-width:1100px)').matches;
   const host = small ? document.querySelector('.app-main') : document.body;
   // thumb-index tabs cut into the fore-edge of the book
-  if (nav && host) {
+  if (nav && cur === 'home') nav.remove();
+  if (nav && host && cur !== 'home') {
     nav.className = 'thumbs';
     nav.setAttribute('aria-label', 'Sections');
-    const tabs = [{ id: '', tab: 'Contents' }].concat(PAGES);
+    const tabs = [{ id: '', title: 'Table of Contents' }].concat(PAGES);
     nav.innerHTML = `<ul>${tabs.map(p => { const on = (p.id || 'home') === cur;
-      return `<li><a href="/${p.id ? p.id + '/' : ''}" class="${on ? 'active' : ''}${(p.tab || p.title) === 'RSVP' ? ' sm' : ''}"${on ? ' aria-current="page"' : ''}>${p.tab || p.title}</a></li>`; }).join('')}</ul>`;
+      return `<li><a href="/${p.id ? p.id + '/' : ''}" class="${on ? 'active' : ''}${p.title === 'RSVP' ? ' sm' : ''}"${on ? ' aria-current="page"' : ''}>${p.title}</a></li>`; }).join('')}</ul>`;
     host.prepend(nav);
+    const place = () => {
+      const sp = document.querySelector('.spread'); if (!sp || small) return;
+      const r = sp.getBoundingClientRect(), gutter = innerWidth - r.right;
+      nav.style.right = 'auto';
+      nav.style.left = Math.round(r.right + (gutter - nav.offsetWidth) / 2) + 'px';
+    };
+    place(); addEventListener('resize', place);
+    if (document.fonts) document.fonts.ready.then(place);
     const a = nav.querySelector('a.active'), ul = nav.querySelector('ul');
     if (a && ul.scrollWidth > ul.clientWidth) ul.scrollLeft = a.offsetLeft - ul.clientWidth / 2 + a.clientWidth / 2;
   }

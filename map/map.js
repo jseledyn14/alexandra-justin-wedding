@@ -160,10 +160,8 @@ function draw(){
   const R=(u,v)=>[dx0+(u*ca-v*sa)*ds,dy0+(u*sa+v*ca)*ds];
   const down=el('g',{},ink);
   // the three streets, as double lines with trees
-  const street=(pts,w,id,trees)=>{const s=catmull(pts.map(p=>R(...p)),6),n=normals(s);
-    el('path',{d:pd(s),stroke:PAPER,'stroke-width':w*2*ds},down);
-    el('path',{d:pd(offset(s,n,w*ds)),'stroke-width':1.7*ui},down);el('path',{d:pd(offset(s,n,-w*ds)),'stroke-width':1.7*ui},down);
-    if(trees){const r=2.3*ui;let t='';for(let i=3;i<s.length-2;i+=3){const p=s[i];t+=`M${f(p[0]-r)} ${f(p[1])}a${f(r)} ${f(r)} 0 1 0 ${f(2*r)} 0a${f(r)} ${f(r)} 0 1 0 ${f(-2*r)} 0`}el('path',{d:t,'stroke-width':ui,opacity:.6},down)}
+  const street=(pts,w,id)=>{const s=catmull(pts.map(p=>R(...p)),6);
+    el('path',{d:pd(s),'stroke-width':2.4*ui,'stroke-dasharray':`.1 ${7*ui}`},down);
     el('path',{id,d:pd(s),fill:'none',stroke:'none'},defs);return s};
   street([[-315,0],[-150,0],[150,0],[315,0]],9,'sGV',true);
   street([[-215,S.pgTop],[-215,(S.pgTop-40)/2],[-215,40]],8,'sPG',true);
@@ -186,7 +184,7 @@ function draw(){
   const walk=(a,b,bend,lab,lp)=>{const m=[(a[0]+b[0])/2+bend[0]*ui,(a[1]+b[1])/2+bend[1]*ui];
     el('path',{d:`M${f(a[0])} ${f(a[1])}Q${f(m[0])} ${f(m[1])} ${f(b[0])} ${f(b[1])}`,'stroke-width':2*ui,'stroke-dasharray':`.1 ${6*ui}`,opacity:.9},down);
     const tx=.25*a[0]+.5*m[0]+.25*b[0],ty=.25*a[1]+.5*m[1]+.25*b[1],bl=Math.hypot(...bend)||1;
-    text(lab,tx+bend[0]/bl*20*ui,ty+bend[1]/bl*20*ui+5*ui,15*ui,'serif it walk',words,{'text-anchor':'middle'})};
+  };
   const wd=V.welcome.at,bd=V.bonay.at,cd=V.church.at;
   walk([wd[0]+14*B,wd[1]+3*ui],[bd[0]-12*B,bd[1]+3*ui],[0,30],'6 min walk',[0,20]);
   walk([wd[0]-24*B,wd[1]-20*B],[cd[0]-30*B,cd[1]-6*B],[-30,6],'5 min',[0,0]);
