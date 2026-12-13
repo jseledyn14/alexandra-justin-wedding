@@ -123,3 +123,77 @@ details.faq p{padding:0 4px 20px;font-size:18.5px;line-height:1.65}
   .meta{grid-template-columns:1fr;gap:2px 0}
   .meta dd{margin-bottom:8px}
 }
+
+
+/* =====================================================================
+   THE BOOK: endpaper pattern behind everything, each page a sheet of paper,
+   thumb-index tabs on the fore-edge for navigation.
+   ===================================================================== */
+html{background:#9DB3AE}
+body.chapter{background:none}
+body.chapter::before{content:'';position:fixed;inset:0;z-index:-2;background:url('/img/endpaper.jpg') center/cover #9DB3AE}
+body.chapter::after{content:'';position:fixed;inset:0;z-index:-2;background:radial-gradient(ellipse at 50% 35%,rgba(16,28,26,0) 45%,rgba(16,28,26,.32) 100%)}
+.topnav.hidden{display:none}
+.app-main{padding:64px 170px 90px 40px;min-height:100vh}
+.chapter-panel{--page:#F6F0E5;position:relative;max-width:940px;min-height:0;margin:0 auto;border-radius:2px 5px 5px 2px;
+  background:linear-gradient(rgba(246,240,229,.84),rgba(246,240,229,.84)),url('/paper-web.jpg') center/cover;
+  box-shadow:1px 1px 0 #e6dccb,3px 2px 0 #f3ecdf,4px 3px 0 #d9cdb8,6px 4px 0 #f1e9db,7px 5px 0 #d2c5ae,0 34px 70px -24px rgba(8,18,16,.6),0 0 0 1px rgba(60,40,20,.12)}
+.chapter-panel::before{content:'';position:absolute;top:0;bottom:0;left:0;width:46px;background:linear-gradient(90deg,rgba(70,40,15,.18),rgba(70,40,15,0));pointer-events:none;border-radius:2px 0 0 2px}
+.chapter-inner,.chapter-inner.wide{max-width:none;padding:84px 72px 96px}
+.runhead{position:absolute;top:30px;left:72px;right:72px;display:flex;justify-content:space-between;font-size:13px;letter-spacing:.2em;text-transform:uppercase;opacity:.55;border-bottom:1px solid rgba(95,29,8,.3);padding-bottom:9px;z-index:2}
+.runhead a{color:inherit;text-decoration:none}
+.folio{position:absolute;bottom:30px;left:0;right:0;text-align:center;font-size:14px;letter-spacing:.2em;opacity:.55;z-index:2}
+
+/* panels become ruled sections on the page, not boxes */
+.panel{background:none;border:0;border-top:1px solid rgba(95,29,8,.4);padding:30px 0 10px;margin:0 0 28px}
+.panel::before{inset:4px 0 auto 0;height:0;border:0;border-top:1px solid rgba(95,29,8,.22)}
+.cards{gap:0 40px}
+
+/* thumb-index tabs on the fore-edge */
+.thumbs{position:absolute;top:72px;bottom:72px;right:-136px;width:136px;z-index:-1}
+.thumbs ul{position:sticky;top:28px;list-style:none;display:flex;flex-direction:column;gap:5px}
+.thumbs a{display:flex;align-items:baseline;gap:8px;padding:10px 12px 10px 20px;background:#E7DCC6;color:var(--primary);text-decoration:none;
+  border:1px solid rgba(95,29,8,.22);border-left:0;border-radius:0 9px 9px 0;font-size:13.5px;letter-spacing:.12em;text-transform:uppercase;
+  box-shadow:4px 3px 9px -4px rgba(8,18,16,.5);transition:transform .2s,background .2s}
+.thumbs a .n{font-size:11px;opacity:.55;min-width:18px;letter-spacing:.05em}
+.thumbs a:hover{transform:translateX(5px);background:#EFE6D4}
+.thumbs a.active{background:var(--page);transform:translateX(0);box-shadow:4px 3px 9px -4px rgba(8,18,16,.35)}
+
+/* the opening spread: dates and photo on the left page, contents on the right */
+.spread{display:grid;grid-template-columns:1fr 1fr;max-width:1320px;margin:0 auto}
+.spread .chapter-panel{max-width:none;margin:0}
+.spread .left{border-radius:5px 0 0 5px;box-shadow:-1px 1px 0 #e6dccb,-3px 2px 0 #f3ecdf,-4px 3px 0 #d9cdb8,-6px 4px 0 #f1e9db,-7px 5px 0 #d2c5ae,0 34px 70px -24px rgba(8,18,16,.6)}
+.spread .left::before{left:auto;right:0;background:linear-gradient(270deg,rgba(70,40,15,.2),rgba(70,40,15,0))}
+.spread .right{border-radius:0 5px 5px 0}
+.spread .chapter-inner{padding:84px 56px 96px}
+.toc{list-style:none;text-align:left;margin-top:10px}
+.toc li{border-bottom:1px solid rgba(95,29,8,.14)}
+.toc a{display:grid;grid-template-columns:46px auto 1fr auto;align-items:baseline;gap:10px;padding:15px 2px 13px;color:inherit;text-decoration:none}
+.toc .num{font-size:14px;letter-spacing:.08em;opacity:.55}
+.toc .t{font-family:'Rothenburg Decorative',serif;font-size:27px;text-transform:lowercase;line-height:1}
+.toc .dots{border-bottom:2px dotted rgba(95,29,8,.35);transform:translateY(-5px)}
+.toc .pg{font-size:17px;opacity:.7}
+.toc small{grid-column:2/4;font-family:'Freebooter Script',cursive;font-size:20px;opacity:.7;word-spacing:.25em;line-height:1;margin-top:-2px}
+.toc a:hover .t{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px}
+
+@media (max-width:1100px){
+  .app-main{padding:92px 12px 60px}
+  .chapter-panel{border-radius:4px}
+  .thumbs{top:-41px;bottom:auto;left:14px;right:14px;width:auto;height:42px}
+  .thumbs ul{position:static;flex-direction:row;gap:4px;overflow-x:auto;scrollbar-width:none;padding:0 2px}
+  .thumbs ul::-webkit-scrollbar{display:none}
+  .thumbs a{border:1px solid rgba(95,29,8,.22);border-bottom:0;border-radius:9px 9px 0 0;padding:11px 13px 12px;white-space:nowrap;font-size:12.5px;box-shadow:0 -2px 8px -4px rgba(8,18,16,.45)}
+  .thumbs a:hover{transform:translateY(-3px)}
+  .thumbs a .n{display:none}
+  .spread{grid-template-columns:1fr;gap:56px}
+  .spread .right{order:-1}
+  .spread .chapter-panel,.spread .left{border-radius:4px;box-shadow:1px 1px 0 #e6dccb,3px 2px 0 #f3ecdf,4px 3px 0 #d9cdb8,0 30px 60px -24px rgba(8,18,16,.6)}
+  .spread .left .thumbs{display:none}
+}
+@media (max-width:700px){
+  .chapter-inner,.chapter-inner.wide,.spread .chapter-inner{padding:66px 22px 80px}
+  .runhead{left:22px;right:22px;top:22px;font-size:11px;letter-spacing:.14em}
+  .chapter-panel::before{width:22px}
+  .toc .t{font-size:23px}
+  .toc a{grid-template-columns:34px auto 1fr auto}
+}

@@ -11,6 +11,7 @@ const PAGES = [
     "id": "map",
     "num": "II",
     "title": "The Map",
+    "tab": "Map",
     "kicker": "where it all happens",
     "icon": "<path d=\"M4 6.5l5-2 6 2 5-2v13l-5 2-6-2-5 2z\"/><path d=\"M9 4.5v13M15 6.5v13\"/>"
   },
@@ -32,6 +33,7 @@ const PAGES = [
     "id": "style",
     "num": "V",
     "title": "Dress & Style",
+    "tab": "Style",
     "kicker": "what to wear",
     "icon": "<path d=\"M12 7a2 2 0 1 1 2 2c-1.2.4-2 1-2 2v1\"/><path d=\"M12 12L3.5 17.5a1 1 0 0 0 .6 1.8h15.8a1 1 0 0 0 .6-1.8z\"/>"
   },
@@ -62,20 +64,37 @@ const PAGES = [
 const iconSvg = (inner) =>
   `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">${inner}</svg>`;
 
-(function renderHeader() {
-  const nav = document.getElementById('sidebar');   // the header element on every page
-  if (!nav) return;
-  nav.className = 'topnav';
-  nav.setAttribute('aria-label', 'Site');
+// fake page numbers for the contents, like a printed book
+const PAGE_NO = { events: 3, map: 11, stay: 17, travel: 23, style: 31, qa: 37, rsvp: 43, registry: 47 };
+const ROMAN = ['I','II','III','IV','V','VI','VII','VIII','IX','X'];
+
+(function renderBook() {
+  const nav = document.getElementById('sidebar');
   const cur = document.body.dataset.page;
-  const tabs = [{ id: '', title: 'Home', tab: 'Home' }].concat(PAGES);
-  nav.innerHTML = `
-    <a class="brand" href="/">Alexandra &amp; Justin</a>
-    <div class="place">Barcelona · September 2027</div>
-    <ul class="tabs">
-      ${tabs.map(p => { const on = (p.id || 'home') === cur;
-        return `<li><a href="/${p.id ? p.id + '/' : ''}" class="${on ? 'active' : ''}"${on ? ' aria-current="page"' : ''}>${p.tab || p.title}</a></li>`; }).join('')}
-    </ul>`;
-  const a = nav.querySelector('.tabs a.active'), ul = nav.querySelector('.tabs');
-  if (a && ul.scrollWidth > ul.clientWidth) ul.scrollLeft = a.offsetLeft - ul.clientWidth / 2 + a.clientWidth / 2;
+  const pages = document.querySelectorAll('.chapter-panel');
+  const host = document.querySelector('[data-tabs]') || pages[0];
+  // thumb-index tabs on the fore-edge of the page
+  if (nav && host) {
+    nav.className = 'thumbs';
+    nav.setAttribute('aria-label', 'Sections');
+    const tabs = [{ id: '', tab: 'Contents' }].concat(PAGES.map((p, i) => ({ ...p, n: ROMAN[i] })));
+    nav.innerHTML = `<ul>${tabs.map(p => { const on = (p.id || 'home') === cur;
+      return `<li><a href="/${p.id ? p.id + '/' : ''}" class="${on ? 'active' : ''}"${on ? ' aria-current="page"' : ''}>${p.n ? `<span class="n">${p.n}</span>` : ''}${p.tab || p.title}</a></li>`; }).join('')}</ul>`;
+    host.prepend(nav);
+    const a = nav.querySelector('a.active'), ul = nav.querySelector('ul');
+    if (a && ul.scrollWidth > ul.clientWidth) ul.scrollLeft = a.offsetLeft - ul.clientWidth / 2 + a.clientWidth / 2;
+  }
+  // running head and folio on each page
+  const me = PAGES.find(p => p.id === cur);
+  pages.forEach((pg, i) => {
+    const rh = document.createElement('div'); rh.className = 'runhead';
+    rh.innerHTML = `<a href="/">Alexandra &amp; Justin</a><span>${me ? me.title : (i ? 'Contents' : 'Barcelona · Blanes')}</span>`;
+    pg.prepend(rh);
+    const fo = document.createElement('div'); fo.className = 'folio';
+    fo.textContent = me ? PAGE_NO[me.id] : (i ? 'ii' : 'i');
+    pg.append(fo);
+  });
+  // the contents list on the opening page
+  const toc = document.getElementById('toc');
+  if (toc) toc.innerHTML = PAGES.map((p, i) => `<li><a href="/${p.id}/"><span class="num">${ROMAN[i]}.</span><span class="t">${p.title}</span><span class="dots"></span><span class="pg">${PAGE_NO[p.id]}</span><small>${p.kicker}</small></a></li>`).join('');
 })();

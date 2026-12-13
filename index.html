@@ -6,13 +6,13 @@
 <title>Alexandra &amp; Justin · September 2027</title>
 <link rel="stylesheet" href="/assets/site.css">
 <style>
-  .home{max-width:980px;padding-top:56px}
-  .dates{display:grid;grid-template-columns:1fr 1px 1fr;gap:0 40px;align-items:start;margin:0 auto 46px;max-width:860px}
+  .home .page-title{font-size:clamp(34px,4vw,52px)}
+  .dates{display:grid;grid-template-columns:1fr 1px 1fr;gap:0 26px;align-items:start;margin:0 auto 38px}
   .dates .rule-v{background:var(--primary);opacity:.3;height:100%}
-  .date .d{font-family:'Freebooter Script',cursive;font-size:clamp(44px,5.4vw,62px);line-height:1;word-spacing:.2em}
+  .date .d{font-family:'Freebooter Script',cursive;font-size:clamp(36px,3.4vw,48px);line-height:1;word-spacing:.2em}
   .date .w{font-size:14px;letter-spacing:.22em;text-transform:uppercase;opacity:.6;margin:10px 0 14px}
-  .date .e{font-family:'Rothenburg Decorative',serif;font-size:clamp(24px,2.6vw,30px);text-transform:lowercase;line-height:1.15}
-  .date .v{font-size:18px;line-height:1.5;opacity:.85;margin-top:4px}
+  .date .e{font-family:'Rothenburg Decorative',serif;font-size:clamp(21px,2vw,26px);text-transform:lowercase;line-height:1.15}
+  .date .v{font-size:17px;line-height:1.5;opacity:.85;margin-top:4px}
   .date .then{margin:10px 0 8px;padding-top:26px;font-size:22px}
   .date .then::before{height:20px}
   .frame{position:relative;margin:0 auto;max-width:860px;padding:14px;background:#FBF7EF;border:1px solid rgba(95,29,8,.55);box-shadow:0 22px 44px -26px rgba(28,17,8,.6)}
@@ -24,7 +24,6 @@
   .btn.solid{background:var(--primary);color:var(--cream)}
   .btn.solid:hover{background:transparent;color:var(--primary)}
   @media (max-width:700px){
-    .home{padding-top:36px}
     .dates{grid-template-columns:1fr;gap:34px}
     .dates .rule-v{width:46px;height:1px;margin:0 auto}
     .frame{padding:8px}.frame::before{inset:3px}
@@ -34,41 +33,46 @@
 <body class="chapter" data-page="home">
 <nav class="sidebar" id="sidebar" aria-label="Site"></nav>
 <div class="app-main">
-  <main class="chapter-panel">
-    <div class="bg-light"></div>
-    <div class="scrim-light"></div>
-    <div class="chapter-inner home">
-      <div class="dates">
-        <div class="date">
-          <div class="d">September 1</div>
-          <div class="w">Wednesday</div>
-          <div class="e">welcome party</div>
-          <div class="v">Cotton House, Barcelona</div>
+  <div class="spread">
+    <main class="chapter-panel left">
+      <div class="chapter-inner home">
+        <div class="page-kicker">the marriage of</div>
+        <h1 class="page-title">alexandra &amp; justin</h1>
+        <div class="divider"></div>
+        <div class="dates">
+          <div class="date">
+            <div class="d">September 1</div>
+            <div class="w">Wednesday</div>
+            <div class="e">welcome party</div>
+            <div class="v">Cotton House, Barcelona</div>
+          </div>
+          <div class="rule-v" aria-hidden="true"></div>
+          <div class="date">
+            <div class="d">September 3</div>
+            <div class="w">Friday</div>
+            <div class="e">the wedding mass</div>
+            <div class="v">1:30 pm, Basílica de la Puríssima Concepció</div>
+            <div class="then">then</div>
+            <div class="e">the celebration</div>
+            <div class="v">El Convent de Blanes</div>
+          </div>
         </div>
-        <div class="rule-v" aria-hidden="true"></div>
-        <div class="date">
-          <div class="d">September 3</div>
-          <div class="w">Friday</div>
-          <div class="e">the wedding mass</div>
-          <div class="v">1:30 pm, Basílica de la Puríssima Concepció</div>
-          <div class="then">then</div>
-          <div class="e">the celebration</div>
-          <div class="v">El Convent de Blanes</div>
-        </div>
+        <figure class="frame">
+          <img src="/hero-web.jpg" width="800" height="572" alt="Black and white aerial photograph of Blanes, its bay and the headland of El Convent">
+          <i></i><i></i><i></i><i></i>
+        </figure>
       </div>
-
-      <figure class="frame">
-        <img src="/hero-web.jpg" width="800" height="572" alt="Black and white aerial photograph of Blanes, its bay and the headland of El Convent">
-        <i></i><i></i><i></i><i></i>
-      </figure>
-
-      <div class="actions">
-        <a class="btn solid" href="/rsvp/">RSVP</a>
-        <a class="btn" href="/events/">The plan</a>
-        <a class="btn" href="/travel/">Travel</a>
+    </main>
+    <main class="chapter-panel right" data-tabs>
+      <div class="chapter-inner">
+        <div class="page-kicker">within these pages</div>
+        <h1 class="page-title">contents</h1>
+        <div class="divider"></div>
+        <ol class="toc" id="toc"></ol>
+        <div class="actions"><a class="btn solid" href="/rsvp/">RSVP</a></div>
       </div>
-    </div>
-  </main>
+    </main>
+  </div>
 </div>
 <script src="/assets/site.js"></script>
 </body>
