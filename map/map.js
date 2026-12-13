@@ -176,10 +176,10 @@ function draw(){
   text('Pl. Catalunya',pc[0]-38*ds,pc[1]+12*ui,14*ui,'serif it',words,{'text-anchor':'end'});
   // venues and the Sagrada Família, drawn upright
   const B=1.35*ui*(S.B||1);
-  const sg=R(...S.sag);
-  const gr=el('g',{transform:`translate(${f(sg[0])} ${f(sg[1])})`,'stroke-width':1.4*ui},down);
-  gr.innerHTML=`<path d="M${-58*B} 1Q0 ${4*B} ${58*B} 1" stroke-width="${1.6*ui}"/><path d="M${-50*B} ${5*B}L${-44*B} ${9*B}M${-34*B} ${6*B}L${-28*B} ${10*B}M${-18*B} ${6*B}L${-12*B} ${10*B}M${12*B} ${6*B}L${18*B} ${10*B}M${28*B} ${6*B}L${34*B} ${10*B}M${44*B} ${5*B}L${50*B} ${9*B}" opacity=".55"/>`;
-  put('sagrada',sg[0],sg[1],1.15*B);text('Sagrada Família',sg[0],sg[1]+26*ui,15*ui,'serif it',words,{'text-anchor':'middle'});
+  // the Sagrada Família: the 1906 drawing of the finished temple, inked in oxblood
+  const sg=R(...S.sag),sw=128*B,sh=sw*497/491;
+  el('image',{href:(window.SAGRADA_SRC||'/map/sagrada.png'),x:f(sg[0]-sw/2),y:f(sg[1]-sh+2*B),width:f(sw),height:f(sh),preserveAspectRatio:'xMidYMax meet'},down);
+  text('Sagrada Família',sg[0],sg[1]+22*ui,15*ui,'serif it',words,{'text-anchor':'middle'});
   const V={welcome:{at:R(-45,-35),g:'cotton',h:62},bonay:{at:R(165,-35),g:'bonay',h:64},church:{at:R(25,-175),g:'church',h:84}};
   for(const id in V){const o=V[id];const b=put(o.g,o.at[0],o.at[1],B);b.classList.add('bld');b.dataset.id=id;}
   // walking routes between the three
