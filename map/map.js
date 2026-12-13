@@ -13,8 +13,8 @@ let seed=7;const rnd=()=>{seed=(seed*16807)%2147483647;return(seed-1)/2147483646
 const INFO={
   welcome:{k:'September 1, 2027',n:'Welcome Party',p:'Cotton House Hotel, Gran Via de les Corts Catalanes 670. Time and details to come.',q:'Cotton House Hotel, Gran Via de les Corts Catalanes 670, Barcelona'},
   bonay:{k:'Our wedding-week hotel',n:'Casa Bonay',p:'Gran Via de les Corts Catalanes 700. Wedding-week transportation departs from and returns to this property.',q:'Casa Bonay, Gran Via de les Corts Catalanes 700, Barcelona'},
-  church:{k:'Our church',n:'Basílica de la Puríssima Concepció',p:'Carrer d\'Aragó 299. Time and details to come.',q:'Basílica de la Puríssima Concepció, Carrer d\'Aragó 299, Barcelona'},
-  wedding:{k:'September 3, 2027',n:'The Wedding',p:'El Convent de Blanes, Passeig de Carles Faust 4, Blanes. About 70 km up the coast from Barcelona. Time and details to come.',q:'El Convent de Blanes, Passeig de Carles Faust 4, Blanes'},
+  church:{k:'September 3, 2027 · 1:30 pm',n:'The Wedding Mass',p:'Basílica de la Puríssima Concepció, Carrer d\'Aragó 299. A short walk from Casa Bonay.',q:'Basílica de la Puríssima Concepció, Carrer d\'Aragó 299, Barcelona'},
+  wedding:{k:'September 3, 2027 · after the mass',n:'The Celebration',p:'El Convent de Blanes, Passeig de Carles Faust 4, Blanes. About 70 km up the coast from Barcelona. Times to come.',q:'El Convent de Blanes, Passeig de Carles Faust 4, Blanes'},
   airport:{k:'Getting here',n:'Barcelona Airport (BCN)',p:'Josep Tarradellas Barcelona-El Prat, about 25 minutes by car from the city. Plan to land by the morning of Wednesday, September 1, in time for the welcome party.',q:'Josep Tarradellas Barcelona-El Prat Airport'}
 };
 
@@ -198,8 +198,8 @@ function draw(){
     {id:'airport',g:'air',glyph:'plane',at:[S.airport[0],S.airport[1]-40*art],label:'The Airport',sub:''},
     {id:'welcome',g:'event',glyph:'glass',at:[wd[0],wd[1]-(V.welcome.h*B)-R0-6],label:'Welcome Party',sub:'Sept 1'},
     {id:'bonay',g:'hotel',glyph:'hotel',at:[bd[0],bd[1]-(V.bonay.h*B)-R0-6],label:'Casa Bonay',sub:''},
-    {id:'church',g:'event',glyph:'church',at:[cd[0]+13*B,cd[1]-(V.church.h*B)-R0-6],label:'Our Church',sub:''},
-    {id:'wedding',g:'event',glyph:'rings',at:[cx-12*art,cy-(62*1.25*art)-R0-4],label:'The Wedding',sub:'Sept 3'}
+    {id:'church',g:'event',glyph:'church',at:[cd[0]+13*B,cd[1]-(V.church.h*B)-R0-6],label:'Wedding Mass',sub:'Sept 3 · 1:30 pm'},
+    {id:'wedding',g:'event',glyph:'rings',at:[cx-12*art,cy-(62*1.25*art)-R0-4],label:'The Celebration',sub:'Sept 3'}
   ];
   PINS.forEach(o=>{
     const ev=o.g==='event',g=el('g',{class:'pin','data-id':o.id,tabindex:0,role:'button','aria-label':o.label,transform:`translate(${f(o.at[0])} ${f(o.at[1])})`},seals);
