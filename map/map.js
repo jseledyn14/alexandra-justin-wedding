@@ -29,26 +29,26 @@ const L={
     pines:[[1328,206],[1402,206],[1310,232],[1420,234],[515,790],[598,792],[1150,300],[1120,325],[262,360]],
     roadA:[[360,872],[400,820],[440,770],[480,735]],roadA_lab:.05,
     roadB:[[1000,520],[1070,470],[1140,410],[1206,352],[1255,302],[1298,264],[1338,242]],
-    city:{c:[730,480],rx:360,ry:300,step:42,ang:45,name:[380,480],nameRot:-90,v:{church:[600,360,150],sagrada:[880,330,175],welcome:[580,650,150],bonay:[880,620,138]}},
+    city:{c:[730,480],rx:360,ry:300,step:42,ang:45,name:[730,500],v:{church:[600,360,150],sagrada:[880,330,175],welcome:[580,650,150],bonay:[880,620,138]}},
     ship:[1150,820],serpent:[1410,585],compass:[1470,850],sea:[1240,700],maresme:[1085,292],bcn:[418,548],
     sides:{airport:-1,welcome:-1,church:-1,bonay:1,wedding:-1},
     sag:[255,-240],pgTop:-430,pgName:'Passeig de Gràcia',gvOff:'26%',
-    title:[46,40,1],titleAt:[40,40],cart:[30,20,330],comp:[1440,830,240],
+    title:[46,40,1],titleAt:[40,40],cart:[14,14,280],comp:[1490,880,200],
     mounts:[[200,300,6,1],[420,230,5,.9],[600,170,4,.85],[860,200,4,.85],[1050,230,3,.8],[150,470,4,.85],[260,760,3,.8]]},
   tall:{W:1000,H:1880,top:120,ui:1.6,art:1.3,ds:1,dc:[480,930],fade:46,rough:3,B:.75,
     coast:[[1120,150],[1000,190],[930,240],[890,280],[930,300],[975,330],[965,372],[915,392],[895,440],[908,505],[930,600],[942,700],[936,800],[906,905],[846,1005],[758,1105],[660,1195],[562,1262],[468,1310],[376,1372],[286,1460],[198,1568],[120,1696],[56,1880]],
     close:[[56,1980],[1220,1980],[1220,150]],
-    airport:[100,1600],airAng:-52,convent:[872,330],palomera:[965,478],town:[[700,262],[742,250],[728,300],[780,282],[668,300],[762,322],[700,338]],
+    airport:[100,1600],airAng:-52,convent:[815,335],palomera:[965,478],town:[[700,262],[742,250],[728,300],[780,282],[668,300],[762,322],[700,338]],
     blanesLab:[800,420],cbLab:null,
     montjuic:[300,1290],tibi:[205,410],hills:[[80,320,1],[330,300,1.05],[470,370,.85],[60,500,.85],[540,240,.8]],
     pines:[[850,300],[960,300],[840,352],[245,1280],[358,1282],[610,330]],
     roadA:[[112,1540],[118,1440],[160,1350],[225,1285]],roadA_lab:0,
     roadB:[[790,700],[840,620],[862,540],[866,470],[882,392]],
-    city:{c:[470,960],rx:430,ry:410,step:50,ang:45,name:[62,1085],nameRot:-90,v:{church:[290,820,235],sagrada:[650,720,215],welcome:[280,1195,235],bonay:[630,1170,220]}},
+    city:{c:[470,960],rx:430,ry:410,step:50,ang:45,name:[485,830],v:{church:[290,820,235],sagrada:[650,700,150],welcome:[280,1195,235],bonay:[575,1165,200]}},
     ship:[690,1490],serpent:[880,1230],compass:[840,1680],sea:[600,1790],maresme:null,bcn:null,
     sides:{airport:1,welcome:-1,church:-1,bonay:1,wedding:-1},
     sag:[300,-250],pgTop:-210,pgName:'Pg. de Gràcia',gvOff:'22%',gvDy:30,
-    title:[30,40,1.2],titleAt:[40,150],cart:[30,125,380],comp:[800,1640,300],
+    title:[30,40,1.2],titleAt:[40,150],cart:[14,126,300],comp:[790,1685,215],
     mounts:[[640,330,5,.9],[520,520,3,.8],[95,640,4,.85]]}
 };
 
@@ -126,16 +126,14 @@ function draw(){
     for(let i=0;i<coast.length;i+=st){const p=coast[i],n=N[i],L=(7+5*Math.sin(i*.29)+4*Math.sin(i*.07)+3*rnd())*ui;
       h+=`M${f(p[0]+n[0]*2)} ${f(p[1]+n[1]*2)}L${f(p[0]+n[0]*L)} ${f(p[1]+n[1]*L)}`}
     el('path',{d:h,'stroke-width':.8*ui,opacity:.7},water);
-    el('path',{d:pd(offset(coast,N,30*ui)),'stroke-width':.7*ui,opacity:.22,'stroke-dasharray':'1 6'},water);})();
+  })();
   // little waves
   let wv='';for(let y=60;y<H;y+=78*ui)for(let x=60+((y/78)%2)*60;x<W;x+=140*ui){
     const p=[x+(rnd()-.5)*40*ui,y+(rnd()-.5)*20*ui];if(!inside(p,seaPoly)||distTo(p,coast)<70*ui)continue;
     const w=(10+rnd()*5)*ui;wv+=`M${f(p[0]-w)} ${f(p[1])}q${f(w*.5)} ${f(-w*.55)} ${f(w)} 0t${f(w)} 0`;}
   el('path',{d:wv,'stroke-width':1.1*ui,opacity:.45},ink);
   // the coastline itself, a heavy and a light pass
-  const shade=el('g',{opacity:.12},art_);el('path',{d:pd(offset(coast,N,-7*ui)),stroke:'#B98A5E','stroke-width':16*ui,fill:'none'},shade);
   el('path',{d:pd(coast),'stroke-width':3*ui},ink);
-  el('path',{d:pd(offset(coast,N,-3.5*ui)),'stroke-width':.8*ui,opacity:.45},ink);
 
   const put=(g,x,y,s=1,p=ink,extra={})=>{const e=el('g',Object.assign({transform:`translate(${f(x)} ${f(y)}) scale(${f(s*100)/100})`,'stroke-width':1.75*ui/s},extra),p);e.innerHTML=G[g];return e};
   const text=(t,x,y,size,cls,p,a={})=>{const e=el('text',Object.assign({x:f(x),y:f(y),'font-size':f(size),class:'lab '+cls},a),p);e.textContent=t;return e};
@@ -162,14 +160,14 @@ function draw(){
   if(!defs.querySelector('#halo'))defs.insertAdjacentHTML('beforeend','<filter id="halo" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="14"/></filter>');
   const halo=(x,cy,w,h)=>el('ellipse',{cx:f(x),cy:f(cy),rx:f(w*.55),ry:f(h*.55),fill:'#F4ECDD',opacity:.92,filter:'url(#halo)'},pics);
   const inkImg=(file,ar,x,base,h,id)=>{const w=h*ar;halo(x,base-h/2,w,h);el('image',{href:'/map/'+file+'.png',x:f(x-w/2),y:f(base-h),width:f(w),height:f(h),class:'bld','data-id':id},pics);return h};
-  const convH=inkImg('convent',560/500,cx-20*art,cy+10*art,140*art,'wedding');
+  const convH=inkImg('convent',560/500,cx,cy+10*art,135*art,'wedding');
   text('Blanes',S.blanesLab[0],S.blanesLab[1],34*ui,'script',words,{'text-anchor':'middle'});
 
   // the sea's furniture
   if(S.bcn)text('Barcelona',S.bcn[0],S.bcn[1],60*ui,'script',words,{'text-anchor':'end'});
 
   /* ---------- engraved mountains (after C. Inselin's map of Catalonia, c. 1700) ---------- */
-  (()=>{const mt=(x,y,s)=>{const w=11*s,h=15*s,gm=el('g',{transform:`translate(${f(x)} ${f(y)})`,'stroke-width':.9*ui},ink);
+  (()=>{const mt=(x,y,s)=>{if(inside([x,y],seaPoly)||distTo([x,y],coast)<45*ui)return;const w=11*s,h=15*s,gm=el('g',{transform:`translate(${f(x)} ${f(y)})`,'stroke-width':.9*ui},ink);
       // a rounded sugar-loaf peak, lit from the left, its right flank hatched across like the engraving
       let hatch='';for(let k=1;k<7;k++){const yy=-h+k*h/7.2,xx=w*Math.sqrt(k/7)*.92;hatch+=`M${f(xx*.15)} ${f(yy+1)}L${f(xx)} ${f(yy+1)}`}
       gm.innerHTML=`<path d="M${f(-w)} 0C${f(-w*.75)} ${f(-h*.45)} ${f(-w*.35)} ${f(-h)} 0 ${f(-h)}C${f(w*.35)} ${f(-h)} ${f(w*.75)} ${f(-h*.45)} ${f(w)} 0" fill="${PAPER}"/><path d="${hatch}" opacity=".85"/><path d="M${f(w*.6)} 1q${f(w*.6)} 1 ${f(w*1.1)} -1" opacity=".55"/>`};
@@ -198,8 +196,8 @@ function draw(){
       d+=pd(q)+'Z';}
     const gg=el('g',{'clip-path':'url(#landClip)'},art_);art_.insertBefore(gg,ink);
     el('path',{d,fill:'none',stroke:INK,'stroke-width':1.1*ui,opacity:.36,mask:'url(#cityMask)'},gg);
-    const nm=text('Barcelona',C.name[0],C.name[1],32*ui,'script',words,{'text-anchor':'middle',opacity:.9});
-    if(C.nameRot)nm.setAttribute('transform',`rotate(${C.nameRot} ${C.name[0]} ${C.name[1]})`);
+    el('ellipse',{cx:f(C.name[0]),cy:f(C.name[1]-11*ui),rx:f(95*ui),ry:f(26*ui),fill:'#F4ECDD',opacity:.9,filter:'url(#halo)'},pics);
+    S._bcn=C.name;
   })();
   // 5. the map's title
   // the title cartouche and the compass rose, inked from old engravings
@@ -209,7 +207,6 @@ function draw(){
   const [sx,sy,shh]=C.v.sagrada;
   halo(sx,sy-shh/2,shh*607/555,shh);
   el('image',{href:'/map/sagrada-oval.png',x:f(sx-shh*607/555/2),y:f(sy-shh),width:f(shh*607/555),height:f(shh)},pics);
-  text('Sagrada Família',sx,sy+22*ui,15*ui,'serif it',words,{'text-anchor':'middle'});
   const FILES={welcome:['cotton',440/721],bonay:['bonay',480/483],church:['church',460/582]},V={};
   for(const id in FILES){const [x,y,h]=C.v[id];inkImg(FILES[id][0],FILES[id][1],x,y,h,id);V[id]={at:[x,y],h}}
   const wd=V.welcome.at,bd=V.bonay.at,cd=V.church.at;
@@ -246,6 +243,7 @@ function draw(){
   });
   svg.querySelectorAll('.bld').forEach(b=>{b.style.cursor='pointer';b.addEventListener('click',()=>show(b.dataset.id))});
 
+  if(S._bcn)text('Barcelona',S._bcn[0],S._bcn[1],34*ui,'script',svg,{'text-anchor':'middle'});
   if(sel)mark(sel);
 }
 
