@@ -336,3 +336,77 @@ body.chapter::after{content:'';position:fixed;inset:0;z-index:-2;background:radi
   .thumbs a:hover{transform:translateY(-2px)}
   .thumbs a.active{box-shadow:none;transform:scale(1.06);background:url('/img/deck/scroll.png') center/100% 100% no-repeat}
 }
+
+
+/* ===== round of fixes (Dec 13) ===== */
+/* title page: room between "the marriage of" and the names */
+.pic-page .over .sm{line-height:1.3;margin:.2em 0}
+.pic-page .over .lg{line-height:1.25;margin:.25em 0 .35em}
+
+/* contents: the painting as it is, lettering in white, roomier list, no rules */
+.pic-page.toc-page::after{background:linear-gradient(90deg,rgba(25,12,4,.4) 0,rgba(25,12,4,0) 9%),radial-gradient(ellipse at 50% 50%,rgba(0,0,0,0) 60%,rgba(25,12,4,.3) 100%);mix-blend-mode:normal;opacity:1}
+.toc-page .over{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;justify-content:flex-start;align-items:flex-start;text-align:left;padding:12% 11%;color:#FFF8EC;text-shadow:0 1px 3px rgba(20,8,2,.55),0 0 18px rgba(20,8,2,.45)}
+.toc-page .over h1{font-family:var(--hand);font-weight:400;font-size:clamp(36px,3.6vw,56px);color:#FFF8EC;margin:0 0 5vh}
+.toc-page .toc{list-style:none;margin:0;max-width:none;display:flex;flex-direction:column;gap:3.2vh}
+.toc-page .toc li{border:0}
+.toc-page .toc a{display:inline-block;padding:0;color:#FFF8EC;text-decoration:none;font-family:var(--titling);font-size:clamp(14px,1.3vw,19px);letter-spacing:.18em;text-transform:uppercase;transition:transform .25s,opacity .25s}
+.toc-page .toc a:hover{transform:translateX(8px)}
+
+/* itinerary: events spread down the page */
+.text-page.spaced .flow{display:flex;flex-direction:column}
+.text-page.spaced h1{margin-bottom:6cqh}
+.text-page.spaced .entry{margin:0 0 7cqh}
+.text-page.spaced .entry h2{margin-bottom:2.4cqh;font-size:clamp(28px,5.4cqh,46px)}
+.text-page.spaced .line{font-size:clamp(13px,2.1cqh,17px);line-height:1.8}
+
+/* turning the page: clear words, not just arrows */
+.turn{bottom:2.6cqh}
+.turn button{font-family:var(--titling);font-size:clamp(12.5px,1.7cqh,15px);letter-spacing:.14em;text-transform:uppercase;padding:8px 0;color:var(--oxblood);opacity:1;border-bottom:1px solid currentColor}
+.turn button span{font-family:var(--text);font-size:1.25em}
+.turn button:hover{transform:translateX(3px)}
+.turn .prev:hover{transform:translateX(-3px)}
+.turn button:disabled{opacity:0;pointer-events:none}
+.turn .next:not(:disabled){animation:nudge 2.4s ease-in-out 1.2s 3}
+@keyframes nudge{0%,100%{transform:none}50%{transform:translateX(6px)}}
+
+/* handbook: the map is the left page */
+.pic-page.map-page{background:var(--paper);container-type:size}
+.pic-page.map-page::after{background:linear-gradient(270deg,rgba(25,12,4,.3) 0,rgba(25,12,4,.06) 4%,rgba(25,12,4,0) 12%),url('/paper-web.jpg') center/cover;opacity:.65}
+.map-page .chart-wrap{position:absolute;inset:4% 3%;margin:0}
+.map-page #chart,.map-page #chart svg{width:100%;height:100%}
+.map-page .mcard{left:6%;right:6%;bottom:4%;width:auto}
+
+/* Q&A: event and date in Felix Titling; attire in bold Bodoni; definitions italic */
+.text-page .attire{font-family:var(--text);margin:0 0 1cqh}
+.text-page .attire b{font-weight:700}
+.text-page .def{font-style:italic}
+
+/* ---- tabs: small separate paper labels, floating beside the book ---- */
+.deck .app-main{padding-right:clamp(170px,14vw,210px)}
+.thumbs{width:clamp(132px,11vw,168px)}
+.thumbs ul{gap:9px}
+.thumbs li,.thumbs li:first-child{margin:0}
+.thumbs a,.thumbs li:nth-child(odd) a,.thumbs li:nth-child(even) a{transform:none;aspect-ratio:auto;display:block;width:100%;padding:9px 14px 8px;text-align:center;
+  background:#F4ECDD;border-radius:6px;border:1px solid rgba(74,36,20,.18);
+  font-family:var(--hand);font-size:clamp(20px,1.6vw,25px);line-height:1.15;color:var(--ink);white-space:nowrap;
+  box-shadow:0 1px 0 rgba(255,255,255,.6) inset,0 6px 14px -6px rgba(10,20,18,.55);filter:none;transition:transform .2s,box-shadow .2s,background .2s}
+.thumbs a:hover{transform:translateX(-5px);box-shadow:0 1px 0 rgba(255,255,255,.6) inset,0 10px 18px -8px rgba(10,20,18,.6)}
+.thumbs a.active,.thumbs a.active:hover{background:var(--oxblood);color:#F8EBD6;border-color:var(--oxblood);transform:translateX(-10px);filter:none;box-shadow:0 10px 20px -8px rgba(10,20,18,.7)}
+@media (max-width:1100px){
+  .deck .app-main{padding:8px 10px 24px}
+  .thumbs{width:auto;margin:0 -10px 10px}
+  .thumbs ul{gap:7px;padding:6px 12px 10px}
+  .thumbs li{margin:0}
+  .thumbs a,.thumbs li:nth-child(odd) a,.thumbs li:nth-child(even) a{width:auto;font-size:20px;padding:7px 14px 6px}
+  .thumbs a:hover{transform:none}
+  .thumbs a.active,.thumbs a.active:hover{transform:none}
+  .pic-page.map-page{height:calc(100svh - 90px);min-height:520px}
+}
+
+@media (min-width:1101px){
+  .thumbs{width:clamp(150px,12vw,176px)}
+  .thumbs a,.thumbs li:nth-child(odd) a,.thumbs li:nth-child(even) a{font-size:clamp(22px,1.75vw,27px);padding:12px 12px 8px;overflow:visible}
+}
+.thumbs a.sm,.thumbs li:nth-child(odd) a.sm,.thumbs li:nth-child(even) a.sm{font-size:clamp(15px,1.1vw,18px);letter-spacing:-.04em}
+.thumbs li:nth-child(n) a.active,.thumbs li:nth-child(n) a.active:hover{background:var(--oxblood);color:#F8EBD6;border-color:var(--oxblood);box-shadow:0 10px 20px -8px rgba(10,20,18,.7)}
+@media (min-width:1101px){.thumbs li:nth-child(n) a.active{transform:translateX(-10px)}}

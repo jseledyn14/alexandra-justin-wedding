@@ -27,7 +27,7 @@ const ROMAN = ['I','II','III','IV','V','VI','VII','VIII','IX','X'];
     nav.setAttribute('aria-label', 'Sections');
     const tabs = [{ id: '', tab: 'Contents' }].concat(PAGES);
     nav.innerHTML = `<ul>${tabs.map(p => { const on = (p.id || 'home') === cur;
-      return `<li><a href="/${p.id ? p.id + '/' : ''}" class="${on ? 'active' : ''}"${on ? ' aria-current="page"' : ''}>${p.tab || p.title}</a></li>`; }).join('')}</ul>`;
+      return `<li><a href="/${p.id ? p.id + '/' : ''}" class="${on ? 'active' : ''}${(p.tab || p.title) === 'RSVP' ? ' sm' : ''}"${on ? ' aria-current="page"' : ''}>${p.tab || p.title}</a></li>`; }).join('')}</ul>`;
     host.prepend(nav);
     const a = nav.querySelector('a.active'), ul = nav.querySelector('ul');
     if (a && ul.scrollWidth > ul.clientWidth) ul.scrollLeft = a.offsetLeft - ul.clientWidth / 2 + a.clientWidth / 2;
@@ -44,7 +44,7 @@ const ROMAN = ['I','II','III','IV','V','VI','VII','VIII','IX','X'];
   const inner = page.querySelector('.inner'), flow = page.querySelector('.flow');
   if (!flow) return;
   const bar = document.createElement('div'); bar.className = 'turn';
-  bar.innerHTML = '<button class="prev" aria-label="Previous page">&#8249;</button><span class="pn"></span><button class="next" aria-label="Next page">&#8250;</button>';
+  bar.innerHTML = '<button class="prev"><span aria-hidden="true">&larr;</span> Previous</button><span class="pn"></span><button class="next">Next page <span aria-hidden="true">&rarr;</span></button>';
   page.append(bar);
   let n = 1, i = 0, step = 0;
   function layout() {
