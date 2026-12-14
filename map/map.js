@@ -15,7 +15,7 @@ const INFO={
   bonay:{k:'Our wedding-week hotel',n:'Casa Bonay',p:'Gran Via de les Corts Catalanes 700. Wedding-week transportation departs from and returns to this property.',q:'Casa Bonay, Gran Via de les Corts Catalanes 700, Barcelona'},
   church:{k:'September 3, 2027 · 1:30 pm',n:'The Wedding',p:'Basílica de la Puríssima Concepció, Carrer d\'Aragó 299. A short walk from Casa Bonay.',q:'Basílica de la Puríssima Concepció, Carrer d\'Aragó 299, Barcelona'},
   wedding:{k:'September 3, 2027 · after the wedding',n:'Reception',p:'El Convent de Blanes, Passeig de Carles Faust 4, Blanes. About 70 km up the coast from Barcelona. Times to come.',q:'El Convent de Blanes, Passeig de Carles Faust 4, Blanes'},
-  airport:{k:'Getting here',n:'Barcelona Airport (BCN)',p:'Josep Tarradellas Barcelona-El Prat, about 25 minutes by car from the city. Plan to land by the morning of Wednesday, September 1, in time for the welcome party.',q:'Josep Tarradellas Barcelona-El Prat Airport'}
+  airport:{k:'Getting here',n:'Barcelona–El Prat Airport (BCN)',p:'Josep Tarradellas Barcelona-El Prat, about 25 minutes by car from the city. Plan to land by the morning of Wednesday, September 1, in time for the welcome party.',q:'Josep Tarradellas Barcelona-El Prat Airport'}
 };
 
 /* ---------------- the two compositions ---------------- */
@@ -207,7 +207,7 @@ function draw(){
   /* ---------- seals ---------- */
   const R0=16*ui*1.3,seals=el('g',{},svg);
   const PINS=[
-    {id:'airport',g:'air',glyph:'plane',at:[S.airport[0],S.airport[1]-40*art],label:'The Airport',sub:''},
+    {id:'airport',g:'air',glyph:'plane',at:[S.airport[0],S.airport[1]-40*art],label:'Barcelona–El Prat Airport',sub:'BCN'},
     {id:'welcome',g:'event',glyph:'glass',at:[wd[0],wd[1]-V.welcome.h-R0+2],label:'Welcome Party',sub:'Sept 1'},
     {id:'bonay',g:'hotel',glyph:'hotel',at:[bd[0],bd[1]-V.bonay.h-R0+2],label:'Casa Bonay',sub:''},
     {id:'church',g:'event',glyph:'church',at:[cd[0],cd[1]-V.church.h-R0+2],label:'The Wedding',sub:'Sept 3 · 1:30 pm'},
@@ -218,7 +218,7 @@ function draw(){
     const sd=S.sides[o.id],tg=el('g',{class:'ptag'},g),box=el('rect',{rx:f(6*ui),ry:f(6*ui)},tg);
     const t1=text(o.label,0,0,21*ui,'tagtx',tg,{'text-anchor':'middle','letter-spacing':f(1.5*ui)}),t2=o.sub?text(o.sub,0,0,14.5*ui,'tagsub',tg,{'text-anchor':'middle','letter-spacing':f(1*ui)}):null;
     const w1=t1.getComputedTextLength(),w2=t2?t2.getComputedTextLength():0,padX=14*ui,w=Math.max(w1,w2)+2*padX,h=(t2?60:40)*ui;
-    const x0=-w/2+sd*w*.28,y0=R0-6*ui-h;
+    const pad=14*ui,x0=Math.min(Math.max(-w/2+sd*w*.28,pad-o.at[0]),W-pad-o.at[0]-w),y0=R0-6*ui-h;
     box.setAttribute('x',f(x0));box.setAttribute('y',f(y0));box.setAttribute('width',f(w));box.setAttribute('height',f(h));
     t1.setAttribute('x',f(x0+w/2));t1.setAttribute('y',f(y0+(t2?27:27)*ui));
     if(t2){t2.setAttribute('x',f(x0+w/2));t2.setAttribute('y',f(y0+48*ui))}
