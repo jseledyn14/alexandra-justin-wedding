@@ -477,4 +477,12 @@ body.chapter::after{content:'';position:fixed;inset:0;z-index:-2;background:radi
 @media (max-width:1100px){
   .deck .pic-page:not(.map-page):not(.framed):not(.toc-page){height:clamp(56px,8svh,84px)}
 }
-@media (max-width:700px){.text-page > h1.chead{left:7cqw;top:-2px}}
+@media (max-width:700px){.text-page > h1.chead{left:7cqw;top:-2px;font-size:12.5px;letter-spacing:.18em;white-space:nowrap}.text-page > h1.chead::after{flex:0 1 3em}}
+
+/* every page starts its text at the same height, just under the chapter head */
+.text-page .inner,.text-page.spaced .inner{padding-top:4.6cqh}
+.text-page .flow > :first-child,.text-page .flow > :first-child > :first-child,.text-page .flow > :first-child > :first-child > :first-child{margin-top:0}
+@media (max-width:700px){.text-page .inner,.text-page.spaced .inner{padding-top:5.4cqh}}
+/* itinerary: the transport note sits right under the date */
+.text-page .transit,.text-page p.transit{display:block;margin:.4cqh 0 0;font-family:var(--body);font-style:italic;font-size:clamp(13px,1.85cqh,16px);line-height:1.4;color:var(--primary);opacity:.8}
+.text-page .transit::before,.text-page .transit::after{content:none}
