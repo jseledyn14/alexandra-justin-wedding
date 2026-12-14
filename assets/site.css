@@ -358,6 +358,9 @@ body.chapter::after{content:'';position:fixed;inset:0;z-index:-2;background:radi
 .text-page.spaced .entry{margin:0 0 7cqh}
 .text-page.spaced .entry h2{margin-bottom:2.4cqh;font-size:clamp(28px,5.4cqh,46px)}
 .text-page.spaced .line{font-size:clamp(13px,2.1cqh,17px);line-height:1.8}
+.text-page .transit{display:flex;align-items:center;gap:1.4em;margin:-3.5cqh 0 3.5cqh;font-family:var(--body);font-style:italic;font-size:clamp(14px,2.1cqh,18px);color:var(--primary);opacity:.85;break-inside:avoid}
+.text-page .transit::before,.text-page .transit::after{content:'';flex:0 0 2.2em;height:1px;background:currentColor;opacity:.45}
+.text-page .transit::after{flex:1 1 auto;max-width:5em}
 
 /* turning the page: clear words, not just arrows */
 .turn{bottom:2.6cqh}

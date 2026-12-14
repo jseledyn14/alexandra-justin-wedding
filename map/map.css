@@ -19,16 +19,16 @@
 #chart .bld:hover{filter:drop-shadow(0 0 4px rgba(95,29,8,.35))}
 .map-hint{text-align:center;font-family:'Konstytucyja',Georgia,serif;font-style:italic;font-size:14.5px;opacity:.6;margin:-6px 0 0}
 
-.mcard{font-family:'Konstytucyja',Georgia,serif;display:none;position:absolute;left:5%;bottom:7%;width:min(360px,40%);background:#FBF7EF;border:1px solid rgba(95,29,8,.5);padding:20px 22px 18px;text-align:left;box-shadow:0 14px 34px -18px rgba(28,17,8,.55);z-index:3}
+.mcard{font-family:'Konstytucyja',Georgia,serif;display:none;position:absolute;left:5%;bottom:7%;width:min(420px,46%);background:#FBF7EF;border:1px solid rgba(95,29,8,.5);padding:24px 26px 20px;text-align:left;box-shadow:0 14px 34px -18px rgba(28,17,8,.55);z-index:3}
 .mcard.on{display:block;animation:mcin .35s ease-out}
 @keyframes mcin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 .mcard::before{content:'';position:absolute;inset:4px;border:1px solid rgba(95,29,8,.22);pointer-events:none}
 .mcard .x{position:absolute;right:10px;top:6px;background:none;border:0;font-size:22px;line-height:1;color:inherit;cursor:pointer;opacity:.6;z-index:1}
 .mcard .x:hover{opacity:1}
-.mcard .k{font-family:'Lily of Sorrows','Freebooter Script',cursive;font-size:21px;opacity:.85}
-.mcard .t{font-family:'Rothenburg Decorative',Georgia,serif;font-size:26px;text-transform:lowercase;line-height:1.15}
-.mcard p{font-size:15px;line-height:1.6;margin:8px 0 14px;opacity:.9}
-.mcard a{display:inline-block;font-size:12.5px;letter-spacing:.09em;color:inherit;border:1px solid rgba(95,29,8,.55);border-radius:999px;padding:6px 16px;text-decoration:none;transition:.25s}
+.mcard .k{font-family:'Lily of Sorrows','Freebooter Script',cursive;font-size:25px;opacity:.85}
+.mcard .t{font-family:'Rothenburg Decorative',Georgia,serif;font-size:32px;text-transform:lowercase;line-height:1.15}
+.mcard p{font-family:'EB Garamond',Georgia,serif;font-size:19px;line-height:1.55;margin:10px 0 16px;opacity:.92}
+.mcard a{display:inline-block;font-family:'EB Garamond',Georgia,serif;font-size:15px;letter-spacing:.09em;color:inherit;border:1px solid rgba(95,29,8,.55);border-radius:999px;padding:8px 18px;text-decoration:none;transition:.25s}
 .mcard a:hover{background:#5F1D08;color:#F3ECE1}
 @media(max-width:759px){
   .chart-wrap{margin-top:0}
@@ -37,6 +37,7 @@
 @media(prefers-reduced-motion:reduce){#chart .ring{animation:none}.mcard.on{animation:none}}
 
 #chart .ptag rect{fill:#F4ECDD;stroke:rgba(74,36,20,.22);stroke-width:1px;filter:drop-shadow(0 3px 4px rgba(10,20,18,.35))}
+#chart .ptag .lab{stroke:none}
 #chart .tagtx{fill:#4A2414;font-family:'Lily of Sorrows Smudgy','Lily of Sorrows',cursive;word-spacing:.15em}
 #chart .tagsub{fill:#4A2414;font-family:'Cinzel','EB Garamond',serif;text-transform:uppercase;opacity:.8}
 #chart .pin.sel .ptag rect,#chart .pin:hover .ptag rect{fill:#5F1D08}

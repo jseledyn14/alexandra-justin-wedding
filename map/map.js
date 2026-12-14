@@ -232,12 +232,12 @@ function draw(){
     else{el('circle',{r:14,fill:PAPER,stroke:INK,'stroke-width':1.7},s);el('circle',{r:10.7,fill:'none',stroke:INK,'stroke-width':.7,opacity:.55},s);
       el('g',{stroke:INK,'stroke-width':1.4,'stroke-linecap':'round','stroke-linejoin':'round',transform:'scale(.8)'},s).innerHTML=PINGLYPH[o.glyph]}
     const sd=S.sides[o.id],tg=el('g',{class:'ptag'},g),box=el('rect',{rx:f(6*ui),ry:f(6*ui)},tg);
-    const t1=text(o.label,0,0,24*ui,'tagtx',tg,{'text-anchor':'middle'}),t2=o.sub?text(o.sub,0,0,12.5*ui,'tagsub',tg,{'text-anchor':'middle','letter-spacing':f(.8*ui)}):null;
-    const w1=t1.getComputedTextLength(),w2=t2?t2.getComputedTextLength():0,padX=12*ui,w=Math.max(w1,w2)+2*padX,h=(t2?54:38)*ui;
+    const t1=text(o.label,0,0,31*ui,'tagtx',tg,{'text-anchor':'middle'}),t2=o.sub?text(o.sub,0,0,15.5*ui,'tagsub',tg,{'text-anchor':'middle','letter-spacing':f(1*ui)}):null;
+    const w1=t1.getComputedTextLength(),w2=t2?t2.getComputedTextLength():0,padX=14*ui,w=Math.max(w1,w2)+2*padX,h=(t2?72:48)*ui;
     const x0=sd<0?-(R0+8*ui)-w:R0+8*ui,y0=-h/2;
     box.setAttribute('x',f(x0));box.setAttribute('y',f(y0));box.setAttribute('width',f(w));box.setAttribute('height',f(h));
-    t1.setAttribute('x',f(x0+w/2));t1.setAttribute('y',f(y0+(t2?27:26)*ui));
-    if(t2){t2.setAttribute('x',f(x0+w/2));t2.setAttribute('y',f(y0+45*ui))}
+    t1.setAttribute('x',f(x0+w/2));t1.setAttribute('y',f(y0+(t2?32:33)*ui));
+    if(t2){t2.setAttribute('x',f(x0+w/2));t2.setAttribute('y',f(y0+60*ui))}
     const open=()=>show(o.id);g.addEventListener('click',open);
     g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open()}});
   });
