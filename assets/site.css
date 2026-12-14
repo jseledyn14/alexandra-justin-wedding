@@ -466,3 +466,15 @@ body.chapter::after{content:'';position:fixed;inset:0;z-index:-2;background:radi
   .deck .pic-page:not(.map-page):not(.framed):not(.toc-page){height:clamp(84px,13svh,130px);border-radius:4px}
   .text-page h1,.text-page.spaced h1{margin:-2cqh 0 3cqh}
 }
+
+/* chapter head: Felix Titling, tucked into the top-left corner of the page */
+.text-page > h1.chead,.text-page.spaced > h1.chead{position:absolute;z-index:3;top:-4px;left:10cqw;right:9cqw;margin:0;
+  font-family:var(--titling);font-weight:400;font-size:clamp(13px,1.9cqh,17px);line-height:1;letter-spacing:.22em;word-spacing:.1em;text-transform:uppercase;color:var(--oxblood);
+  display:flex;align-items:center;gap:1em;border:0;padding:0}
+.text-page > h1.chead::before{display:none}
+.text-page > h1.chead::after{content:'';flex:0 0 4em;height:1px;background:currentColor;opacity:.4}
+.sc{font-size:.8em;letter-spacing:.06em}
+@media (max-width:1100px){
+  .deck .pic-page:not(.map-page):not(.framed):not(.toc-page){height:clamp(56px,8svh,84px)}
+}
+@media (max-width:700px){.text-page > h1.chead{left:7cqw;top:-2px}}

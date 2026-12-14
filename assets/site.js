@@ -6,8 +6,11 @@ const PAGES = [
   { "id": "map",      "title": "Barcelona Handbook",   "tab": "Handbook",  "kicker": "the map, and the city" },
   { "id": "qa",       "title": "Queries and Answers",  "tab": "Q & A",     "kicker": "dress codes and the rest" },
   { "id": "registry", "title": "Registry",             "tab": "Registry",  "kicker": "a note on gifts" },
-  { "id": "rsvp",     "title": "RSVP",                 "tab": "RSVP",      "kicker": "let us know" }
+  { "id": "rsvp",     "title": "Rsvp",                 "tab": "Rsvp",      "kicker": "let us know" }
 ];
+
+// Felix Titling has no lowercase, so 'Rsvp' is set as a capital R and small capitals
+const label = t => t === 'Rsvp' ? 'R<span class="sc">svp</span>' : t;
 
 const iconSvg = (inner) =>
   `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">${inner}</svg>`;
@@ -28,7 +31,7 @@ const ROMAN = ['I','II','III','IV','V','VI','VII','VIII','IX','X'];
     nav.setAttribute('aria-label', 'Sections');
     const tabs = [{ id: '', title: 'Table of Contents' }].concat(PAGES);
     nav.innerHTML = `<ul>${tabs.map(p => { const on = (p.id || 'home') === cur;
-      return `<li><a href="/${p.id ? p.id + '/' : ''}" class="${on ? 'active' : ''}${p.title === 'RSVP' ? ' sm' : ''}"${on ? ' aria-current="page"' : ''}>${p.title}</a></li>`; }).join('')}</ul>`;
+      return `<li><a href="/${p.id ? p.id + '/' : ''}" class="${on ? 'active' : ''}"${on ? ' aria-current="page"' : ''}>${label(p.title)}</a></li>`; }).join('')}</ul>`;
     host.prepend(nav);
     const place = () => {
       const sp = document.querySelector('.spread'); if (!sp || small) return;
@@ -47,10 +50,10 @@ const ROMAN = ['I','II','III','IV','V','VI','VII','VIII','IX','X'];
     const here = PAGES.find(p => p.id === cur);
     const bar = document.createElement('header');
     bar.className = 'mnav';
-    bar.innerHTML = `<a class="mnav-home" href="/">A &amp; J</a><span class="mnav-here">${here ? here.title : ''}</span>` +
+    bar.innerHTML = `<a class="mnav-home" href="/">A &amp; J</a><span class="mnav-here">${here ? label(here.title) : ''}</span>` +
       `<button class="mnav-btn" aria-expanded="false" aria-controls="mnav-list">Menu<span class="mnav-ico" aria-hidden="true"></span></button>` +
       `<nav class="mnav-sheet" id="mnav-list" aria-label="Sections"><ul>${tabs.map(p => { const on = (p.id || 'home') === cur;
-        return `<li><a href="/${p.id ? p.id + '/' : ''}"${on ? ' class="active" aria-current="page"' : ''}>${p.title}</a></li>`; }).join('')}</ul></nav>`;
+        return `<li><a href="/${p.id ? p.id + '/' : ''}"${on ? ' class="active" aria-current="page"' : ''}>${label(p.title)}</a></li>`; }).join('')}</ul></nav>`;
     document.body.prepend(bar);
     const btn = bar.querySelector('.mnav-btn');
     const set = open => { bar.classList.toggle('open', open); btn.setAttribute('aria-expanded', open); document.documentElement.classList.toggle('mnav-lock', open); };
@@ -59,7 +62,18 @@ const ROMAN = ['I','II','III','IV','V','VI','VII','VIII','IX','X'];
     addEventListener('keydown', e => { if (e.key === 'Escape') set(false); });
   }
   const toc = document.getElementById('toc');
-  if (toc) toc.innerHTML = PAGES.map(p => `<li><a href="/${p.id}/">${p.title}</a></li>`).join('');
+  if (toc) toc.innerHTML = PAGES.map(p => `<li><a href="/${p.id}/">${label(p.title)}</a></li>`).join('');
+})();
+
+/* the page title sits in the top-left corner like a chapter head, on every page of the section */
+(function runningHead() {
+  const page = document.querySelector('.text-page'), h = page && page.querySelector('.flow > h1, .inner h1');
+  if (!h) return;
+  h.classList.add('chead'); h.innerHTML = `<span>${h.innerHTML}</span>`; page.prepend(h);
+  // line it up with the text's left margin, whatever the screen
+  const inner = page.querySelector('.inner');
+  const align = () => { if (inner) h.style.left = parseFloat(getComputedStyle(inner).paddingLeft) + 'px'; };
+  align(); addEventListener('resize', align);
 })();
 
 /* A book page doesn't scroll. Text flows into page-sized columns and you turn
