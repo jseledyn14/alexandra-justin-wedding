@@ -41,6 +41,23 @@ const ROMAN = ['I','II','III','IV','V','VI','VII','VIII','IX','X'];
     const a = nav.querySelector('a.active'), ul = nav.querySelector('ul');
     if (a && ul.scrollWidth > ul.clientWidth) ul.scrollLeft = a.offsetLeft - ul.clientWidth / 2 + a.clientWidth / 2;
   }
+  // phones: a sticky bar with the current section and a menu that drops down
+  if (cur && cur !== 'home') {
+    const tabs = [{ id: '', title: 'Table of Contents' }].concat(PAGES);
+    const here = PAGES.find(p => p.id === cur);
+    const bar = document.createElement('header');
+    bar.className = 'mnav';
+    bar.innerHTML = `<a class="mnav-home" href="/">A &amp; J</a><span class="mnav-here">${here ? here.title : ''}</span>` +
+      `<button class="mnav-btn" aria-expanded="false" aria-controls="mnav-list">Menu<span class="mnav-ico" aria-hidden="true"></span></button>` +
+      `<nav class="mnav-sheet" id="mnav-list" aria-label="Sections"><ul>${tabs.map(p => { const on = (p.id || 'home') === cur;
+        return `<li><a href="/${p.id ? p.id + '/' : ''}"${on ? ' class="active" aria-current="page"' : ''}>${p.title}</a></li>`; }).join('')}</ul></nav>`;
+    document.body.prepend(bar);
+    const btn = bar.querySelector('.mnav-btn');
+    const set = open => { bar.classList.toggle('open', open); btn.setAttribute('aria-expanded', open); document.documentElement.classList.toggle('mnav-lock', open); };
+    btn.onclick = () => set(!bar.classList.contains('open'));
+    bar.querySelector('.mnav-sheet').addEventListener('click', e => { if (e.target === e.currentTarget) set(false); });
+    addEventListener('keydown', e => { if (e.key === 'Escape') set(false); });
+  }
   const toc = document.getElementById('toc');
   if (toc) toc.innerHTML = PAGES.map(p => `<li><a href="/${p.id}/">${p.title}</a></li>`).join('');
 })();

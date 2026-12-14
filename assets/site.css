@@ -422,3 +422,47 @@ body.chapter::after{content:'';position:fixed;inset:0;z-index:-2;background:radi
   .thumbs a,.thumbs li:nth-child(odd) a,.thumbs li:nth-child(even) a{font-size:clamp(18px,1.45vw,23px);white-space:nowrap;padding:11px 10px 8px}
 }
 .thumbs a.sm,.thumbs li:nth-child(odd) a.sm,.thumbs li:nth-child(even) a.sm{font-size:clamp(15px,1.1vw,18px)}
+
+
+/* ===== round of fixes (Dec 14) ===== */
+/* tabs: Felix Titling, easier to read than the script */
+.thumbs a,.thumbs li:nth-child(odd) a,.thumbs li:nth-child(even) a,.thumbs a.sm,.thumbs li:nth-child(odd) a.sm,.thumbs li:nth-child(even) a.sm{
+  font-family:var(--titling);text-transform:uppercase;letter-spacing:.07em;word-spacing:0;font-size:clamp(12.5px,.95vw,15px);padding:12px 10px 10px;line-height:1.2}
+
+/* page titles: a small running head in the top-left corner, leaving the page to the text */
+.text-page h1,.text-page.spaced h1{font-size:clamp(24px,4.4cqh,38px);line-height:1.1;margin:-3cqh 0 3cqh -1cqw}
+.text-page.spaced .entry h2{font-size:clamp(26px,4.8cqh,40px)}
+.text-page.spaced h1{margin-bottom:6cqh}
+
+/* phones: menu bar in place of the scrolling tabs, and a sliver of each page's picture */
+.mnav{display:none}
+@media (max-width:1100px){
+  .thumbs{display:none}
+  .mnav{display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:50;height:54px;padding:0 14px;
+    background:rgba(244,236,221,.96);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+    border-bottom:1px solid rgba(95,29,8,.25);box-shadow:0 6px 16px -10px rgba(10,20,18,.45);color:var(--oxblood)}
+  .mnav-home{font-family:var(--hand);font-size:26px;line-height:1;color:inherit;text-decoration:none;word-spacing:.1em;padding-top:4px}
+  .mnav-here{flex:1;min-width:0;text-align:center;font-family:var(--titling);font-size:13px;letter-spacing:.12em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.75}
+  .mnav-btn{display:flex;align-items:center;gap:8px;height:36px;padding:0 12px;border:1px solid rgba(95,29,8,.45);border-radius:999px;background:transparent;color:inherit;
+    font-family:var(--titling);font-size:12px;letter-spacing:.12em;text-transform:uppercase;cursor:pointer}
+  .mnav-ico{width:14px;height:10px;position:relative;border-top:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transition:.25s}
+  .mnav-ico::after{content:'';position:absolute;left:0;right:0;top:50%;border-top:1.5px solid currentColor;transform:translateY(-50%);transition:.25s}
+  .mnav.open .mnav-ico{border-color:transparent}
+  .mnav.open .mnav-ico::before,.mnav.open .mnav-ico::after{content:'';position:absolute;left:0;right:0;top:50%;border-top:1.5px solid currentColor}
+  .mnav.open .mnav-ico::before{transform:rotate(45deg)}
+  .mnav.open .mnav-ico::after{transform:translateY(-50%) rotate(-45deg)}
+  .mnav-sheet{position:fixed;left:0;right:0;top:54px;bottom:0;background:rgba(28,17,8,.35);opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s}
+  .mnav-sheet ul{list-style:none;margin:0;padding:6px 0 12px;background:#F4ECDD;border-bottom:1px solid rgba(95,29,8,.25);box-shadow:0 18px 30px -16px rgba(10,20,18,.6);
+    transform:translateY(-8px);transition:transform .25s}
+  .mnav.open .mnav-sheet{opacity:1;visibility:visible}
+  .mnav.open .mnav-sheet ul{transform:none}
+  .mnav-sheet a{display:flex;align-items:center;justify-content:space-between;min-height:50px;padding:0 22px;border-top:1px solid rgba(95,29,8,.12);
+    font-family:var(--titling);font-size:15px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink);text-decoration:none}
+  .mnav-sheet li:first-child a{border-top:0}
+  .mnav-sheet a.active{color:var(--oxblood)}
+  .mnav-sheet a.active::after{content:'';width:7px;height:7px;border-radius:50%;background:currentColor}
+  html.mnav-lock,html.mnav-lock body{overflow:hidden}
+  .deck .app-main{padding-top:12px}
+  .deck .pic-page:not(.map-page):not(.framed):not(.toc-page){height:clamp(84px,13svh,130px);border-radius:4px}
+  .text-page h1,.text-page.spaced h1{margin:-2cqh 0 3cqh}
+}
