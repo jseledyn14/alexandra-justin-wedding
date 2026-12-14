@@ -208,6 +208,7 @@ body.chapter::after{content:'';position:fixed;inset:0;z-index:-2;background:radi
    Fonts: Lily of Sorrows Smudgy (titles), Felix Titling -> Cinzel (labels),
    Bodoni MT -> Bodoni Moda (text).
    ===================================================================== */
+@font-face{font-family:'Felix Titling';src:url('/fonts/FelixTitling.woff2') format('woff2');font-display:swap}
 @font-face{font-family:'Cinzel';src:url('/fonts/Cinzel-400.woff2') format('woff2');font-weight:400;font-display:swap}
 @font-face{font-family:'Cinzel';src:url('/fonts/Cinzel-500.woff2') format('woff2');font-weight:500;font-display:swap}
 @font-face{font-family:'Bodoni Moda';src:url('/fonts/BodoniModa-400-normal.woff2') format('woff2');font-weight:400;font-display:swap}

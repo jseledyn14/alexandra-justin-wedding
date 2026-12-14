@@ -161,18 +161,11 @@ function draw(){
   const halo=(x,cy,w,h)=>el('ellipse',{cx:f(x),cy:f(cy),rx:f(w*.55),ry:f(h*.55),fill:'#F4ECDD',opacity:.92,filter:'url(#halo)'},pics);
   const inkImg=(file,ar,x,base,h,id)=>{const w=h*ar;halo(x,base-h/2,w,h);el('image',{href:'/map/'+file+'.png',x:f(x-w/2),y:f(base-h),width:f(w),height:f(h),class:'bld','data-id':id},pics);return h};
   const convH=inkImg('convent',560/500,cx,cy+10*art,135*art,'wedding');
-  text('Blanes',S.blanesLab[0],S.blanesLab[1],34*ui,'script',words,{'text-anchor':'middle'});
+  text('Blanes',S.blanesLab[0],S.blanesLab[1],26*ui,'script',words,{'text-anchor':'middle'});
 
   // the sea's furniture
-  if(S.bcn)text('Barcelona',S.bcn[0],S.bcn[1],60*ui,'script',words,{'text-anchor':'end'});
+  if(S.bcn)text('Barcelona',S.bcn[0],S.bcn[1],42*ui,'script',words,{'text-anchor':'end'});
 
-  /* ---------- engraved mountains (after C. Inselin's map of Catalonia, c. 1700) ---------- */
-  (()=>{const mt=(x,y,s)=>{if(inside([x,y],seaPoly)||distTo([x,y],coast)<45*ui)return;const w=11*s,h=15*s,gm=el('g',{transform:`translate(${f(x)} ${f(y)})`,'stroke-width':.9*ui},ink);
-      // a rounded sugar-loaf peak, lit from the left, its right flank hatched across like the engraving
-      let hatch='';for(let k=1;k<7;k++){const yy=-h+k*h/7.2,xx=w*Math.sqrt(k/7)*.92;hatch+=`M${f(xx*.15)} ${f(yy+1)}L${f(xx)} ${f(yy+1)}`}
-      gm.innerHTML=`<path d="M${f(-w)} 0C${f(-w*.75)} ${f(-h*.45)} ${f(-w*.35)} ${f(-h)} 0 ${f(-h)}C${f(w*.35)} ${f(-h)} ${f(w*.75)} ${f(-h*.45)} ${f(w)} 0" fill="${PAPER}"/><path d="${hatch}" opacity=".85"/><path d="M${f(w*.6)} 1q${f(w*.6)} 1 ${f(w*1.1)} -1" opacity=".55"/>`};
-    (S.mounts||[]).forEach(([x,y,n,sc])=>{for(let k=0;k<n;k++){const dx=(k%3-1)*20*sc*ui+(rnd()-.5)*8*ui,dy=Math.floor(k/3)*16*sc*ui+(k%2)*6*ui;mt(x+dx,y+dy,(.9+rnd()*.35)*sc*ui*.95)}});
-  })();
   /* ---------- Barcelona: a faded Eixample grid under the three city venues ---------- */
   const C=S.city,B=1.35*ui*(S.B||1);
   (()=>{const [gx,gy]=C.c,step=C.step,blk=step*113.3/133.3,ch=blk*.14,ang=C.ang*Math.PI/180,co=Math.cos(ang),si=Math.sin(ang);
@@ -222,28 +215,19 @@ function draw(){
   ];
   PINS.forEach(o=>{
     const ev=o.g==='event',g=el('g',{class:'pin','data-id':o.id,tabindex:0,role:'button','aria-label':o.label,transform:`translate(${f(o.at[0])} ${f(o.at[1])})`},seals);
-    const k=R0/16,inn=el('g',{transform:`scale(${f(k*100)/100})`},g);
-    el('circle',{r:24,fill:'transparent'},inn);
-    if(ev)el('circle',{class:'ring',r:17,fill:'none',stroke:INK,'stroke-width':1.3},inn);
-    el('circle',{class:'halo',r:22,fill:'none',stroke:INK,'stroke-width':1,'stroke-dasharray':'3 3'},inn);
-    const s=el('g',{class:'seal'},inn);
-    if(ev){el('path',{d:SEAL,fill:INK,stroke:INK,'stroke-width':.6},s);el('circle',{r:12,fill:'none',stroke:PAPER,'stroke-width':.8,opacity:.7},s);
-      el('g',{stroke:PAPER,'stroke-width':1.5,'stroke-linecap':'round','stroke-linejoin':'round'},s).innerHTML=PINGLYPH[o.glyph]}
-    else{el('circle',{r:14,fill:PAPER,stroke:INK,'stroke-width':1.7},s);el('circle',{r:10.7,fill:'none',stroke:INK,'stroke-width':.7,opacity:.55},s);
-      el('g',{stroke:INK,'stroke-width':1.4,'stroke-linecap':'round','stroke-linejoin':'round',transform:'scale(.8)'},s).innerHTML=PINGLYPH[o.glyph]}
     const sd=S.sides[o.id],tg=el('g',{class:'ptag'},g),box=el('rect',{rx:f(6*ui),ry:f(6*ui)},tg);
-    const t1=text(o.label,0,0,31*ui,'tagtx',tg,{'text-anchor':'middle'}),t2=o.sub?text(o.sub,0,0,15.5*ui,'tagsub',tg,{'text-anchor':'middle','letter-spacing':f(1*ui)}):null;
-    const w1=t1.getComputedTextLength(),w2=t2?t2.getComputedTextLength():0,padX=14*ui,w=Math.max(w1,w2)+2*padX,h=(t2?72:48)*ui;
-    const x0=sd<0?-(R0+8*ui)-w:R0+8*ui,y0=-h/2;
+    const t1=text(o.label,0,0,21*ui,'tagtx',tg,{'text-anchor':'middle','letter-spacing':f(1.5*ui)}),t2=o.sub?text(o.sub,0,0,14.5*ui,'tagsub',tg,{'text-anchor':'middle','letter-spacing':f(1*ui)}):null;
+    const w1=t1.getComputedTextLength(),w2=t2?t2.getComputedTextLength():0,padX=14*ui,w=Math.max(w1,w2)+2*padX,h=(t2?60:40)*ui;
+    const x0=-w/2+sd*w*.28,y0=R0-6*ui-h;
     box.setAttribute('x',f(x0));box.setAttribute('y',f(y0));box.setAttribute('width',f(w));box.setAttribute('height',f(h));
-    t1.setAttribute('x',f(x0+w/2));t1.setAttribute('y',f(y0+(t2?32:33)*ui));
-    if(t2){t2.setAttribute('x',f(x0+w/2));t2.setAttribute('y',f(y0+60*ui))}
+    t1.setAttribute('x',f(x0+w/2));t1.setAttribute('y',f(y0+(t2?27:27)*ui));
+    if(t2){t2.setAttribute('x',f(x0+w/2));t2.setAttribute('y',f(y0+48*ui))}
     const open=()=>show(o.id);g.addEventListener('click',open);
     g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open()}});
   });
   svg.querySelectorAll('.bld').forEach(b=>{b.style.cursor='pointer';b.addEventListener('click',()=>show(b.dataset.id))});
 
-  if(S._bcn)text('Barcelona',S._bcn[0],S._bcn[1],34*ui,'script',svg,{'text-anchor':'middle'});
+  if(S._bcn)text('Barcelona',S._bcn[0],S._bcn[1],26*ui,'script',svg,{'text-anchor':'middle'});
   if(sel)mark(sel);
 }
 
